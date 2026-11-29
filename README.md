@@ -62,4 +62,8 @@ node_id, dist_m = finder.find(20.6769, -103.4320)
 - [arquitectura.md](docs/arquitectura.md): estructura de carpetas, módulos y las interfaces (funciones/clases) que cada fase le entrega a la siguiente.
 - [entorno_y_convenciones.md](docs/entorno_y_convenciones.md): instalación, dependencias, flujo de Git y estilo de código.
 - [decisiones_tecnicas.md](docs/decisiones_tecnicas.md): registro de decisiones (ciudad elegida, métrica de distancia, algoritmo por defecto, etc.).
-- [reporte/](docs/reporte/): secciones del reporte por componente ([Componente 1](docs/reporte/componente1.md)).
+- [reporte/](docs/reporte/): notas técnicas por componente ([Componente 1](docs/reporte/componente1.md)).
+
+## Reporte de entrega
+
+[reporte_final/reporte.md](reporte_final/reporte.md): el reporte que se entrega (sin código). Cada integrante llena su sección.

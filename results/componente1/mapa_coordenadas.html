@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_8d699381f5ba8e61fe5c19efcffcdd7b {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_8d699381f5ba8e61fe5c19efcffcdd7b" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_8d699381f5ba8e61fe5c19efcffcdd7b = L.map(
+                "map_8d699381f5ba8e61fe5c19efcffcdd7b",
+                {
+                    center: [20.7337478, -103.454085],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_b68ef824e7039b1713d1c21e9150c8ca = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_b68ef824e7039b1713d1c21e9150c8ca.addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_12ec0924c321d629f7ea7c390941f9f9 = L.marker(
+                [20.733748, -103.454085],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_e2ce083d423e7cbd2711c82635db59da = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f5f5e95c86a9c8493684c4bcf1fdbb0a = $(`<div id="html_f5f5e95c86a9c8493684c4bcf1fdbb0a" style="width: 100.0%; height: 100.0%;">Nodo 6132950754<br>251.6 m</div>`)[0];
+                popup_e2ce083d423e7cbd2711c82635db59da.setContent(html_f5f5e95c86a9c8493684c4bcf1fdbb0a);
+            
+        
+
+        marker_12ec0924c321d629f7ea7c390941f9f9.bindPopup(popup_e2ce083d423e7cbd2711c82635db59da)
+        ;
+
+        
+    
+    
+            marker_12ec0924c321d629f7ea7c390941f9f9.bindTooltip(
+                `<div>
+                     1. Tec de Monterrey campus Guadalajara
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0aa3d3e18c08caf578d833c65b91b78a = L.circleMarker(
+                [20.7317165, -103.455167],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_80cf376070c2ea2463c3e3fc25c0f9f8 = L.polyline(
+                [[20.733748, -103.454085], [20.7317165, -103.455167]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_e683b9745dd233c5a5935a379e552bb4 = L.marker(
+                [20.676899, -103.432026],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_c6bc652080e6f6c96b81d7411f31f67e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_7f193c56804a13ffc81697b273610394 = $(`<div id="html_7f193c56804a13ffc81697b273610394" style="width: 100.0%; height: 100.0%;">Nodo 1479773749<br>158.1 m</div>`)[0];
+                popup_c6bc652080e6f6c96b81d7411f31f67e.setContent(html_7f193c56804a13ffc81697b273610394);
+            
+        
+
+        marker_e683b9745dd233c5a5935a379e552bb4.bindPopup(popup_c6bc652080e6f6c96b81d7411f31f67e)
+        ;
+
+        
+    
+    
+            marker_e683b9745dd233c5a5935a379e552bb4.bindTooltip(
+                `<div>
+                     2. Plaza Galerías Guadalajara
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a007d9bb0ded5446df7081ac1588acd8 = L.circleMarker(
+                [20.6754724, -103.4321043],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_b99e3250898c242d2681034e4c3a450f = L.polyline(
+                [[20.676899, -103.432026], [20.6754724, -103.4321043]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_de3a1c0f579a2bf6fab5d1b64bf9436d = L.marker(
+                [20.702465, -103.415803],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_e706562a3acbe78ca83537bc0896c222 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_46d7cd48cb09bb556afa68ca04b7a082 = $(`<div id="html_46d7cd48cb09bb556afa68ca04b7a082" style="width: 100.0%; height: 100.0%;">Nodo 7542085572<br>61.5 m</div>`)[0];
+                popup_e706562a3acbe78ca83537bc0896c222.setContent(html_46d7cd48cb09bb556afa68ca04b7a082);
+            
+        
+
+        marker_de3a1c0f579a2bf6fab5d1b64bf9436d.bindPopup(popup_e706562a3acbe78ca83537bc0896c222)
+        ;
+
+        
+    
+    
+            marker_de3a1c0f579a2bf6fab5d1b64bf9436d.bindTooltip(
+                `<div>
+                     3. Andares
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6c220ed8a1cf91fd330a49db5d2d717d = L.circleMarker(
+                [20.7019105, -103.41577],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_46a00059e5d67652f764aa28452ac330 = L.polyline(
+                [[20.702465, -103.415803], [20.7019105, -103.41577]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_7f5098a956fc0882d4deab0a19fedd79 = L.marker(
+                [20.681847, -103.462672],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_fc6c6bbd1b923db8ac423648a0818f2e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_924ba44714e26c37fd9581220f6cc1c2 = $(`<div id="html_924ba44714e26c37fd9581220f6cc1c2" style="width: 100.0%; height: 100.0%;">Nodo 8253631989<br>707.9 m</div>`)[0];
+                popup_fc6c6bbd1b923db8ac423648a0818f2e.setContent(html_924ba44714e26c37fd9581220f6cc1c2);
+            
+        
+
+        marker_7f5098a956fc0882d4deab0a19fedd79.bindPopup(popup_fc6c6bbd1b923db8ac423648a0818f2e)
+        ;
+
+        
+    
+    
+            marker_7f5098a956fc0882d4deab0a19fedd79.bindTooltip(
+                `<div>
+                     4. Estadio Akron
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9c024fb5f88d17112baadc0ced966fbe = L.circleMarker(
+                [20.6777229, -103.4574787],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_f86dbe452159b8b520a2d7b57c0a618a = L.polyline(
+                [[20.681847, -103.462672], [20.6777229, -103.4574787]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_6445271c639488dc0615f7e790171adc = L.marker(
+                [20.680573, -103.442605],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_90986c147d71036a28eafbe077cb1a0c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_26075dbb378fb9444f36f962c389d434 = $(`<div id="html_26075dbb378fb9444f36f962c389d434" style="width: 100.0%; height: 100.0%;">Nodo 7741544940<br>103.5 m</div>`)[0];
+                popup_90986c147d71036a28eafbe077cb1a0c.setContent(html_26075dbb378fb9444f36f962c389d434);
+            
+        
+
+        marker_6445271c639488dc0615f7e790171adc.bindPopup(popup_90986c147d71036a28eafbe077cb1a0c)
+        ;
+
+        
+    
+    
+            marker_6445271c639488dc0615f7e790171adc.bindTooltip(
+                `<div>
+                     5. Universidad Panamericana
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ffb73f07ad656fc91ececa8142120560 = L.circleMarker(
+                [20.6800436, -103.4434239],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_be6746b1542683d0cb2e3f3d476dcee7 = L.polyline(
+                [[20.680573, -103.442605], [20.6800436, -103.4434239]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_d099880bf59fa8a2984d4ddb7b289e10 = L.marker(
+                [20.706011, -103.390642],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_79132c73dc775580cdc39d2b5ebc5fd8 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_151092dbd8adaa9c2ba6b62c6aa2c785 = $(`<div id="html_151092dbd8adaa9c2ba6b62c6aa2c785" style="width: 100.0%; height: 100.0%;">Nodo 8333012473<br>231.9 m</div>`)[0];
+                popup_79132c73dc775580cdc39d2b5ebc5fd8.setContent(html_151092dbd8adaa9c2ba6b62c6aa2c785);
+            
+        
+
+        marker_d099880bf59fa8a2984d4ddb7b289e10.bindPopup(popup_79132c73dc775580cdc39d2b5ebc5fd8)
+        ;
+
+        
+    
+    
+            marker_d099880bf59fa8a2984d4ddb7b289e10.bindTooltip(
+                `<div>
+                     6. Bosque Los Colomos
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1d356096d6c83dbf5e5034969f1d0261 = L.circleMarker(
+                [20.7074697, -103.3890443],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_ea812be2d5f002e72d992af0e56e8097 = L.polyline(
+                [[20.706011, -103.390642], [20.7074697, -103.3890443]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_bbc74d941c8cbfc4805f009d944bd9c5 = L.marker(
+                [20.674434, -103.387375],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_0fecd411227ee5233a37d5f6762ed306 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5abcc754fd8e92447de9f63585642d66 = $(`<div id="html_5abcc754fd8e92447de9f63585642d66" style="width: 100.0%; height: 100.0%;">Nodo 1453370879<br>47.6 m</div>`)[0];
+                popup_0fecd411227ee5233a37d5f6762ed306.setContent(html_5abcc754fd8e92447de9f63585642d66);
+            
+        
+
+        marker_bbc74d941c8cbfc4805f009d944bd9c5.bindPopup(popup_0fecd411227ee5233a37d5f6762ed306)
+        ;
+
+        
+    
+    
+            marker_bbc74d941c8cbfc4805f009d944bd9c5.bindTooltip(
+                `<div>
+                     7. Glorieta Minerva
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_40d51649ff23a96f71b1dfb88eeedea1 = L.circleMarker(
+                [20.6740067, -103.3874257],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_dc3f6c593bd7a349e107e80f32d99b28 = L.polyline(
+                [[20.674434, -103.387375], [20.6740067, -103.3874257]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_0fe0cbce18d6072bc0d7b8d9ad175b07 = L.marker(
+                [20.721328, -103.392347],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_2100295766c844c8ab82a564945d0288 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_204444f7674ae33f5e696517079cefa9 = $(`<div id="html_204444f7674ae33f5e696517079cefa9" style="width: 100.0%; height: 100.0%;">Nodo 1769525351<br>58.7 m</div>`)[0];
+                popup_2100295766c844c8ab82a564945d0288.setContent(html_204444f7674ae33f5e696517079cefa9);
+            
+        
+
+        marker_0fe0cbce18d6072bc0d7b8d9ad175b07.bindPopup(popup_2100295766c844c8ab82a564945d0288)
+        ;
+
+        
+    
+    
+            marker_0fe0cbce18d6072bc0d7b8d9ad175b07.bindTooltip(
+                `<div>
+                     8. Basílica de Zapopan
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f1b9a76c97be55fcd9e2a5a06bbfc599 = L.circleMarker(
+                [20.721858, -103.3923492],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_662622917eb859dc1a1f13573ecad193 = L.polyline(
+                [[20.721328, -103.392347], [20.721858, -103.3923492]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_cf81770a75c52a2c57975ecaf925a407 = L.marker(
+                [20.695423, -103.419174],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_fadf76a02bb3b13a6c8941bf7376b28f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_efdb56ada5820c4f19379eb4af17bd82 = $(`<div id="html_efdb56ada5820c4f19379eb4af17bd82" style="width: 100.0%; height: 100.0%;">Nodo 3860456116<br>272.1 m</div>`)[0];
+                popup_fadf76a02bb3b13a6c8941bf7376b28f.setContent(html_efdb56ada5820c4f19379eb4af17bd82);
+            
+        
+
+        marker_cf81770a75c52a2c57975ecaf925a407.bindPopup(popup_fadf76a02bb3b13a6c8941bf7376b28f)
+        ;
+
+        
+    
+    
+            marker_cf81770a75c52a2c57975ecaf925a407.bindTooltip(
+                `<div>
+                     9. Universidad Autónoma de Guadalajara
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f097366308947274029f252496640697 = L.circleMarker(
+                [20.6969956, -103.4211819],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_102b20668cec63d2e0d38b29c3e6fbd2 = L.polyline(
+                [[20.695423, -103.419174], [20.6969956, -103.4211819]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_36101cd40837cd304578b68563ffa564 = L.marker(
+                [20.733308, -103.381358],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_2b6f1f04b6451d6a4d28a78546ae9432 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_79c963a4b56582170df32fae1728006e = $(`<div id="html_79c963a4b56582170df32fae1728006e" style="width: 100.0%; height: 100.0%;">Nodo 7767887407<br>89.6 m</div>`)[0];
+                popup_2b6f1f04b6451d6a4d28a78546ae9432.setContent(html_79c963a4b56582170df32fae1728006e);
+            
+        
+
+        marker_36101cd40837cd304578b68563ffa564.bindPopup(popup_2b6f1f04b6451d6a4d28a78546ae9432)
+        ;
+
+        
+    
+    
+            marker_36101cd40837cd304578b68563ffa564.bindTooltip(
+                `<div>
+                     10. Auditorio Telmex
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_e176cec128d8dce057059e95a3f6a9ad = L.circleMarker(
+                [20.7337359, -103.3820885],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_e9ba48c0ea12cc4b70f2f4dff5839b9f = L.polyline(
+                [[20.733308, -103.381358], [20.7337359, -103.3820885]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_53be62f28de7b284140c974c182e8b1c = L.marker(
+                [20.724104, -103.450025],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_e85d07bc53e3da42a8cc3916358e5295 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_0a3ec1ee90404203a98458840f91fa0e = $(`<div id="html_0a3ec1ee90404203a98458840f91fa0e" style="width: 100.0%; height: 100.0%;">Nodo 4610791436<br>360.4 m</div>`)[0];
+                popup_e85d07bc53e3da42a8cc3916358e5295.setContent(html_0a3ec1ee90404203a98458840f91fa0e);
+            
+        
+
+        marker_53be62f28de7b284140c974c182e8b1c.bindPopup(popup_e85d07bc53e3da42a8cc3916358e5295)
+        ;
+
+        
+    
+    
+            marker_53be62f28de7b284140c974c182e8b1c.bindTooltip(
+                `<div>
+                     11. Valle Real
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_272058596d133cb0a88fea0a3fe4ba33 = L.circleMarker(
+                [20.7254281, -103.453186],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_9c6d2a09a9f3d55e400580f5579456f3 = L.polyline(
+                [[20.724104, -103.450025], [20.7254281, -103.453186]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_6dbf020ef23623c231c3271527b97ddd = L.marker(
+                [20.708998, -103.405667],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_ef2081e7f2bbda3b1d4da56d86abc0a2 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_1d1a1d862095596f3bd729e787e823c4 = $(`<div id="html_1d1a1d862095596f3bd729e787e823c4" style="width: 100.0%; height: 100.0%;">Nodo 1689479767<br>126.7 m</div>`)[0];
+                popup_ef2081e7f2bbda3b1d4da56d86abc0a2.setContent(html_1d1a1d862095596f3bd729e787e823c4);
+            
+        
+
+        marker_6dbf020ef23623c231c3271527b97ddd.bindPopup(popup_ef2081e7f2bbda3b1d4da56d86abc0a2)
+        ;
+
+        
+    
+    
+            marker_6dbf020ef23623c231c3271527b97ddd.bindTooltip(
+                `<div>
+                     12. Plaza Pabellón
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4aa47197f8dd1c6024f7a6118de01c95 = L.circleMarker(
+                [20.7095971, -103.4067033],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_4dd8e38c12d3159b27b1c1aa09852609 = L.polyline(
+                [[20.708998, -103.405667], [20.7095971, -103.4067033]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_360964297cbdc0b5a622a9dafd87e8f2 = L.marker(
+                [20.679424, -103.448162],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_7a2cb0d68e7b23a016b115e0dccac474 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_76b0eaadca799293959867bbf938be2f = $(`<div id="html_76b0eaadca799293959867bbf938be2f" style="width: 100.0%; height: 100.0%;">Nodo 1381333868<br>88.7 m</div>`)[0];
+                popup_7a2cb0d68e7b23a016b115e0dccac474.setContent(html_76b0eaadca799293959867bbf938be2f);
+            
+        
+
+        marker_360964297cbdc0b5a622a9dafd87e8f2.bindPopup(popup_7a2cb0d68e7b23a016b115e0dccac474)
+        ;
+
+        
+    
+    
+            marker_360964297cbdc0b5a622a9dafd87e8f2.bindTooltip(
+                `<div>
+                     13. Ciudad Granja
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a1bdbe97e00b0891b816d753dcd4134a = L.circleMarker(
+                [20.6802234, -103.4481069],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_805acb0d2f8ea3ae097a9bbb549f3189 = L.polyline(
+                [[20.679424, -103.448162], [20.6802234, -103.4481069]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_38bf58077a1f8369e44a890130332d51 = L.marker(
+                [20.717688, -103.419173],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_f05a7abf7e6c1b3a312229bd711eee05 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_cf7b136cda1125a03e1372c80ce44330 = $(`<div id="html_cf7b136cda1125a03e1372c80ce44330" style="width: 100.0%; height: 100.0%;">Nodo 2963855241<br>426.6 m</div>`)[0];
+                popup_f05a7abf7e6c1b3a312229bd711eee05.setContent(html_cf7b136cda1125a03e1372c80ce44330);
+            
+        
+
+        marker_38bf58077a1f8369e44a890130332d51.bindPopup(popup_f05a7abf7e6c1b3a312229bd711eee05)
+        ;
+
+        
+    
+    
+            marker_38bf58077a1f8369e44a890130332d51.bindTooltip(
+                `<div>
+                     14. Puerta de Hierro
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d9e17d60e7c53862672f045a57f2cece = L.circleMarker(
+                [20.7212319, -103.4207823],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_ad060430e2dc7b9aa595c061647e39ee = L.polyline(
+                [[20.717688, -103.419173], [20.7212319, -103.4207823]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_ed89c5ee925a4de789590ead4ad5df46 = L.marker(
+                [20.732137, -103.429487],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_c3830198c9b649afb60dcb98cc53f1e0 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_14bcc799a4f28be306976be2d430daf9 = $(`<div id="html_14bcc799a4f28be306976be2d430daf9" style="width: 100.0%; height: 100.0%;">Nodo 7695765271<br>180.9 m</div>`)[0];
+                popup_c3830198c9b649afb60dcb98cc53f1e0.setContent(html_14bcc799a4f28be306976be2d430daf9);
+            
+        
+
+        marker_ed89c5ee925a4de789590ead4ad5df46.bindPopup(popup_c3830198c9b649afb60dcb98cc53f1e0)
+        ;
+
+        
+    
+    
+            marker_ed89c5ee925a4de789590ead4ad5df46.bindTooltip(
+                `<div>
+                     15. Real Center
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d9f84dfa188297a903fd6bbc92f581fe = L.circleMarker(
+                [20.7337674, -103.4295986],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_5b34ba5152fb2703c844adcbb61091e2 = L.polyline(
+                [[20.732137, -103.429487], [20.7337674, -103.4295986]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_44afc83dfb37e75d1d0bc5d156ff33e6 = L.marker(
+                [20.713041, -103.479598],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_9d56008b9e93dca009c73aa21ec78dde = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_2ac3e48fc8a73b26afd4242db85f9729 = $(`<div id="html_2ac3e48fc8a73b26afd4242db85f9729" style="width: 100.0%; height: 100.0%;">Nodo 4321082650<br>24.1 m</div>`)[0];
+                popup_9d56008b9e93dca009c73aa21ec78dde.setContent(html_2ac3e48fc8a73b26afd4242db85f9729);
+            
+        
+
+        marker_44afc83dfb37e75d1d0bc5d156ff33e6.bindPopup(popup_9d56008b9e93dca009c73aa21ec78dde)
+        ;
+
+        
+    
+    
+            marker_44afc83dfb37e75d1d0bc5d156ff33e6.bindTooltip(
+                `<div>
+                     16. Rancho Contento
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_08cfb30d6612445e6740076e0e8e32af = L.circleMarker(
+                [20.7129888, -103.479823],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_fd700cdf53b5baa8d317705df712f122 = L.polyline(
+                [[20.713041, -103.479598], [20.7129888, -103.479823]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_47ad4ef39fec329fe145036c1d9adf3c = L.marker(
+                [20.703052, -103.402241],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_638d3a6ebd762a10f9b8cb53e40f7403 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5ab8e63877132f7ecac7d7c6bbb66644 = $(`<div id="html_5ab8e63877132f7ecac7d7c6bbb66644" style="width: 100.0%; height: 100.0%;">Nodo 1376387375<br>91.2 m</div>`)[0];
+                popup_638d3a6ebd762a10f9b8cb53e40f7403.setContent(html_5ab8e63877132f7ecac7d7c6bbb66644);
+            
+        
+
+        marker_47ad4ef39fec329fe145036c1d9adf3c.bindPopup(popup_638d3a6ebd762a10f9b8cb53e40f7403)
+        ;
+
+        
+    
+    
+            marker_47ad4ef39fec329fe145036c1d9adf3c.bindTooltip(
+                `<div>
+                     17. Colinas de San Javier
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_74df142cfa499339f44e85bf710679f6 = L.circleMarker(
+                [20.7038366, -103.4025089],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_3e8414978d1c9c710db2913890c10c79 = L.polyline(
+                [[20.703052, -103.402241], [20.7038366, -103.4025089]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_34bc6203cfe0cb13db2b98c81d4c3dfa = L.marker(
+                [20.679026, -103.402732],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_e54bd684a15514dd7be644cd50629f4e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_deeab0add6bc19c618c4b1b788d6c2e5 = $(`<div id="html_deeab0add6bc19c618c4b1b788d6c2e5" style="width: 100.0%; height: 100.0%;">Nodo 8343996705<br>68.1 m</div>`)[0];
+                popup_e54bd684a15514dd7be644cd50629f4e.setContent(html_deeab0add6bc19c618c4b1b788d6c2e5);
+            
+        
+
+        marker_34bc6203cfe0cb13db2b98c81d4c3dfa.bindPopup(popup_e54bd684a15514dd7be644cd50629f4e)
+        ;
+
+        
+    
+    
+            marker_34bc6203cfe0cb13db2b98c81d4c3dfa.bindTooltip(
+                `<div>
+                     18. Plaza Bonita
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bc8ac7b4681855992a0142a710fae2ff = L.circleMarker(
+                [20.6789919, -103.4033847],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_94ee45e90f3c18e12eb79f1f6235c738 = L.polyline(
+                [[20.679026, -103.402732], [20.6789919, -103.4033847]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_ac008106e874920ff03085a7dca40651 = L.marker(
+                [20.672204, -103.440417],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_ea661016b2a2ac4bafdf0a9de664efcc = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_9b8ed472f3dde90a085163388350c06e = $(`<div id="html_9b8ed472f3dde90a085163388350c06e" style="width: 100.0%; height: 100.0%;">Nodo 4729987270<br>287.8 m</div>`)[0];
+                popup_ea661016b2a2ac4bafdf0a9de664efcc.setContent(html_9b8ed472f3dde90a085163388350c06e);
+            
+        
+
+        marker_ac008106e874920ff03085a7dca40651.bindPopup(popup_ea661016b2a2ac4bafdf0a9de664efcc)
+        ;
+
+        
+    
+    
+            marker_ac008106e874920ff03085a7dca40651.bindTooltip(
+                `<div>
+                     19. Parque Metropolitano de Guadalajara
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b9232b802b8eab2fbcbc044abbd4359a = L.circleMarker(
+                [20.6718772, -103.4431569],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_e7c1a75feeb0834b0e1e0f28ff7ae459 = L.polyline(
+                [[20.672204, -103.440417], [20.6718772, -103.4431569]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var marker_a64c56e9085cb77943f112b3d2657b08 = L.marker(
+                [20.744183, -103.513153],
+                {
+}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+        var popup_4bf37a8f3eef698424d12a45ce82dff6 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_18eca19053a0da9babb5b75408eb4600 = $(`<div id="html_18eca19053a0da9babb5b75408eb4600" style="width: 100.0%; height: 100.0%;">Nodo 1421357653<br>282.6 m</div>`)[0];
+                popup_4bf37a8f3eef698424d12a45ce82dff6.setContent(html_18eca19053a0da9babb5b75408eb4600);
+            
+        
+
+        marker_a64c56e9085cb77943f112b3d2657b08.bindPopup(popup_4bf37a8f3eef698424d12a45ce82dff6)
+        ;
+
+        
+    
+    
+            marker_a64c56e9085cb77943f112b3d2657b08.bindTooltip(
+                `<div>
+                     20. CUCBA (UdeG Las Agujas)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_19452402c3a2d410dd87f0844517cf58 = L.circleMarker(
+                [20.7416386, -103.513375],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 4, "stroke": true, "weight": 3}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+    
+            var poly_line_1f22cc08e0ab9cd4e40801acd5e1fa14 = L.polyline(
+                [[20.744183, -103.513153], [20.7416386, -103.513375]],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_8d699381f5ba8e61fe5c19efcffcdd7b);
+        
+</script>
+</html>

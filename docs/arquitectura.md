@@ -8,10 +8,14 @@ Este documento define la **estructura de carpetas** y las **interfaces** (contra
 Route-Planning/
 ├── README.md                    # Cómo instalar y correr todo
 ├── requirements.txt
+├── pytest.ini
 ├── .gitignore
 ├── docs/                        # Esta documentación
-├── data/                        # Grafo y datos de entrada (generados/cacheados)
-│   ├── graph.graphml
+│   └── reporte/                 # Secciones del reporte (componente1.md, componente2.md, ...)
+├── cache/                       # Caché de OSMnx (no se sube a Git)
+├── data/                        # Grafo y datos de entrada
+│   ├── graph.graphml            # Grafo en lat/lon
+│   ├── graph_proj.graphml       # Grafo proyectado (UTM 13N)
 │   ├── coordenadas_componente1.csv
 │   ├── parejas_componente2.csv
 │   ├── hospitales.geojson
@@ -42,6 +46,7 @@ Route-Planning/
 │   └── ui/
 │       └── app.py               # Interfaz Streamlit                             (Max)
 ├── experiments/
+│   ├── geocode_lugares.py       # Geocodifica candidatos para las 20 coordenadas  (Daniel)
 │   ├── componente1_benchmark.py                                                 (Daniel)
 │   ├── componente2_benchmark.py                                                 (Carlos)
 │   └── componente3_demo.py                                                      (Max)
@@ -79,34 +84,46 @@ flowchart TD
 
 Las firmas son una propuesta; lo importante es respetar las entradas y salidas.
 
-### Fase 1 (Daniel)
+### Fase 1 (Daniel) — implementada
 
 ```python
 # src/graph_loader.py
 def load_graph(projected: bool = False) -> nx.MultiDiGraph:
-    """Carga el grafo desde data/graph.graphml; si no existe lo descarga y guarda.
-    Las aristas incluyen 'length', 'speed_kph' y 'travel_time'."""
+    """Carga el grafo desde data/ (lo descarga si no existe). Se cachea en memoria:
+    llamarla varias veces no vuelve a leer el archivo.
+    Las aristas incluyen 'length' (m), 'speed_kph' y 'travel_time' (s).
+    Es la componente fuertemente conexa más grande: hay ruta entre cualquier par de nodos."""
+def with_overpass_fallback(fn, *args, **kwargs):
+    """Llama una función de OSMnx (p. ej. ox.features_from_point) probando varios servidores Overpass."""
 
-# src/coordinates.py
-def latlon_to_xy(lat: float, lon: float, crs) -> tuple[float, float]: ...
-def xy_to_latlon(x: float, y: float, crs) -> tuple[float, float]: ...
+# src/coordinates.py  (aceptan escalares o arreglos de NumPy)
+def latlon_to_xy(lat, lon, crs) -> tuple[float, float]: ...
+def xy_to_latlon(x, y, crs) -> tuple[float, float]: ...
 
 # src/kdtree.py
 class KDTree:
-    def __init__(self, points: list[tuple[float, float]], ids: list[int]): ...
+    def __init__(self, points, ids): ...
     def nearest(self, point: tuple[float, float]) -> tuple[int, float]:
-        """Regresa (id, distancia)."""
+        """Regresa (id, distancia). Deja en self.last_visited los nodos revisados."""
 
 # src/nearest.py
 class NearestNodeFinder:
+    crs            # CRS del grafo proyectado (EPSG:32613)
+    build_time     # segundos que tardó en construirse el árbol KD
     def __init__(self, G_proj: nx.MultiDiGraph): ...
     def find(self, lat: float, lon: float, method: str = "kdtree") -> tuple[int, float]:
-        """method: 'kdtree' | 'brute'. Regresa (node_id, distancia_m)."""
+        """method: 'kdtree' | 'brute' | 'brute_numpy'. Regresa (node_id, distancia_m)."""
+    def find_xy(self, x: float, y: float, method: str = "kdtree") -> tuple[int, float]:
+        """Igual que find, con coordenadas ya proyectadas (útil para centroides de hospitales)."""
 
 # src/utils/distances.py
 def haversine(lat1, lon1, lat2, lon2) -> float: ...   # metros
 def euclidean(x1, y1, x2, y2) -> float: ...           # metros (coordenadas proyectadas)
+def node_haversine(G, u, v) -> float: ...             # línea recta entre nodos de G (lat/lon)
+def node_euclidean(G_proj, u, v) -> float: ...        # línea recta entre nodos de G_proj
 ```
+
+Los IDs de nodo son los mismos en `G` y `G_proj`, así que un nodo encontrado con `NearestNodeFinder` (grafo proyectado) se puede usar directamente en `G`.
 
 ### Fase 2 (Carlos)
 

@@ -3,13 +3,15 @@
 ## Entorno de Python
 
 - **Python 3.11** (recomendado; OSMnx 2.x requiere Python 3.9 o superior). Todos deben usar la misma versión.
-- Entorno virtual en la raíz del repo:
+- Entorno virtual **fuera del repo**. Dentro de OneDrive la ruta excede el límite de 260 caracteres de Windows y `pip` falla con `WinError 206`; ver [decisiones_tecnicas.md](decisiones_tecnicas.md):
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+py -3.11 -m venv "$env:USERPROFILE\.venvs\route-planning"
+& "$env:USERPROFILE\.venvs\route-planning\Scripts\Activate.ps1"
 pip install -r requirements.txt
 ```
+
+- En Cursor/VS Code, seleccionar ese intérprete con *Python: Select Interpreter*.
 
 > En Windows, `geopandas`/`shapely`/`pyproj` ya se instalan con *wheels* desde pip. Si hay problemas, usar conda: `conda create -n rutas -c conda-forge python=3.11 osmnx`.
 
@@ -29,7 +31,7 @@ pip install -r requirements.txt
 | `folium`, `streamlit`, `streamlit-folium` | Interfaz gráfica (extra) |
 | `pytest` | Pruebas |
 
-Daniel crea el `requirements.txt` en la Fase 1 con versiones fijas (`pip freeze`) cuando el entorno funcione.
+Las versiones exactas están fijadas en `requirements.txt`.
 
 ## Flujo de Git
 
@@ -40,7 +42,7 @@ Daniel crea el `requirements.txt` en la Fase 1 con versiones fijas (`pip freeze`
   - `fase3/voronoi`, `fase3/ui`, ...
 - Integración por **Pull Request**; lo revisa el integrante que recibe la fase (ver [division_de_tareas.md](division_de_tareas.md)).
 - Mensajes de commit cortos en español y en imperativo: `Agrega árbol KD`, `Corrige heurística de A*`.
-- **No subir** archivos pesados ni generados: `.venv/`, `cache/` (OSMnx), `__pycache__/`. El `graph.graphml` se puede subir si pesa menos de ~50 MB; si no, cada quien lo genera con `load_graph()`.
+- **No subir** archivos pesados ni generados: `.venv/`, `cache/` (OSMnx), `__pycache__/`. Los grafos de `data/` (≈ 20 MB cada uno) sí se suben, para que todos trabajen exactamente con el mismo grafo.
 
 ## Estilo de código
 

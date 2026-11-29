@@ -49,11 +49,11 @@ Una fase se considera terminada y lista para la siguiente cuando cumple lo sigui
 
 ### Daniel → Carlos
 
-- [ ] `python -m src.graph_loader` (o equivalente) carga el grafo desde `data/` sin volver a descargarlo.
-- [ ] `NearestNodeFinder.find(lat, lon)` devuelve el ID del nodo más cercano y está probado.
-- [ ] Funciones de distancia (`haversine` / euclidiana proyectada) disponibles en `src/utils/` para que Carlos las use como heurísticas.
-- [ ] Resultados del Componente 1 guardados en `results/componente1/`.
-- [ ] La ciudad y los parámetros del grafo están anotados en [decisiones_tecnicas.md](decisiones_tecnicas.md).
+- [x] `python -m src.graph_loader` (o equivalente) carga el grafo desde `data/` sin volver a descargarlo.
+- [x] `NearestNodeFinder.find(lat, lon)` devuelve el ID del nodo más cercano y está probado.
+- [x] Funciones de distancia (`haversine` / euclidiana proyectada) disponibles en `src/utils/` para que Carlos las use como heurísticas.
+- [x] Resultados del Componente 1 guardados en `results/componente1/`.
+- [x] La ciudad y los parámetros del grafo están anotados en [decisiones_tecnicas.md](decisiones_tecnicas.md).
 
 ### Carlos → Max
 

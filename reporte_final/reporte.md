@@ -144,12 +144,198 @@ El árbol KD, construido sobre las coordenadas proyectadas, encuentra el vértic
 
 ## 3. Resultados de la evaluación de algoritmos de búsqueda
 
-> **Pendiente (Carlos).** Esta sección debe incluir:
-> - Una descripción breve, sin código, de los siete algoritmos y de la heurística usada en primero el mejor y A*.
-> - Cómo se eligieron las 15 parejas de vértices (5 a menos de 1 km, 5 entre 1 y 5 km, 5 a más de 5 km) y cómo se midió la distancia.
-> - La tabla de tiempos de los siete algoritmos en cada pareja, más la longitud de la ruta encontrada y los vértices explorados.
-> - Gráficas comparativas por categoría de distancia.
-> - El análisis y el algoritmo elegido por defecto, con su justificación.
+### El problema
+
+Una vez que sabemos a qué vértice corresponde el origen y a cuál el destino, hay que encontrar un camino entre ellos siguiendo las calles y respetando su sentido de circulación. Existen muchas formas de recorrer un grafo buscando un vértice, y no todas encuentran la misma ruta ni tardan lo mismo. Para elegir la que usaría nuestra aplicación, programamos siete algoritmos de búsqueda y los comparamos sobre el mismo mapa y las mismas parejas de puntos.
+
+### Los siete algoritmos
+
+Todos los algoritmos los programamos nosotros; no usamos las funciones de rutas de las librerías. Todos reciben el grafo, el vértice de origen y el de destino, y regresan la ruta, su longitud, cuántos vértices tuvieron que expandir y cuánto tardaron. Al ser un grafo dirigido, desde cada vértice solo se avanza por las calles que salen de él en el sentido permitido. Cuando hay dos tramos de calle distintos entre los mismos dos vértices, se usa el más corto.
+
+- **Búsqueda en amplitud (BFS).** Explora por "capas": primero todos los vértices a una calle de distancia del origen, luego los que están a dos, y así sucesivamente. Encuentra la ruta que pasa por **menos tramos de calle**, que no necesariamente es la más corta en metros, porque trata igual una cuadra de 50 m que una avenida de 2 km.
+- **Búsqueda en profundidad (DFS).** Avanza siempre por la primera calle que encuentra hasta que ya no puede seguir, y solo entonces regresa a probar otra. Encuentra *alguna* ruta, pero no se preocupa de que sea buena.
+- **Búsqueda de costo uniforme (UCS).** Siempre continúa desde el vértice al que se ha llegado recorriendo menos metros. Así garantiza que la primera vez que llega al destino lo hace por la **ruta más corta**. Es el algoritmo de Dijkstra.
+- **Búsqueda en profundidad iterativa (IDDFS).** Hace una búsqueda en profundidad que no puede alejarse más de cierto número de calles del origen; si no encuentra el destino, la repite permitiendo una calle más, y así hasta encontrarlo. Igual que BFS, encuentra la ruta con menos tramos de calle, pero usa mucha menos memoria por iteración. A cambio, repite el trabajo de todas las iteraciones anteriores. En un mapa de calles, donde hay muchísimos ciclos (manzanas), la versión "pura" volvería a explorar los mismos vértices por caminos distintos y su tiempo crecería exponencialmente. Por eso, dentro de cada iteración recordamos la menor cantidad de calles con la que llegamos a cada vértice y solo lo volvemos a explorar si llegamos por un camino más corto.
+- **Búsqueda bidireccional.** Hace dos búsquedas de costo uniforme al mismo tiempo: una avanza desde el origen y otra retrocede desde el destino (por las calles que *llegan* a cada vértice, ya que el grafo es dirigido). Cuando las dos se encuentran, se une la ruta. Se detiene cuando ya no es posible encontrar una unión mejor que la que tiene, así que también encuentra la ruta más corta.
+- **Primero el mejor (greedy).** Siempre continúa desde el vértice que está **más cerca del destino en línea recta**, sin importar cuánto ha recorrido para llegar ahí. Va muy directo, pero se puede meter en caminos que parecen buenos y no lo son.
+- **A\*.** Combina las dos ideas anteriores: prioriza el vértice con menor suma de *metros recorridos desde el origen* más *distancia en línea recta que le falta al destino*. Como la línea recta nunca es más larga que el camino por las calles, esa estimación nunca exagera lo que falta y A\* encuentra la ruta más corta, igual que UCS, pero sin perder tiempo explorando en dirección contraria al destino.
+
+La **heurística** de primero el mejor y A\* es la distancia en línea recta sobre la superficie de la Tierra (fórmula de haversine) entre el vértice y el destino.
+
+### Selección de las parejas
+
+Elegimos las 15 parejas al azar entre todos los vértices del grafo, con una semilla fija para poder repetir el experimento. Para cada pareja sorteada medimos la distancia en línea recta entre los dos vértices y la asignamos a su categoría hasta tener cinco en cada una: hasta 1 km, entre 1 y 5 km, y más de 5 km. Como el grafo solo contiene la parte donde desde cualquier vértice se puede llegar a cualquier otro, todas las parejas tienen ruta.
+
+| # | Categoría | Línea recta (m) | Ruta más corta (m) |
+|---|---|---|---|
+| 1 | ≤ 1 km | 912 | 1,673 |
+| 2 | ≤ 1 km | 401 | 529 |
+| 3 | ≤ 1 km | 694 | 1,628 |
+| 4 | ≤ 1 km | 350 | 1,270 |
+| 5 | ≤ 1 km | 821 | 2,020 |
+| 6 | 1–5 km | 4,779 | 6,409 |
+| 7 | 1–5 km | 2,171 | 2,706 |
+| 8 | 1–5 km | 4,860 | 7,709 |
+| 9 | 1–5 km | 2,469 | 5,195 |
+| 10 | 1–5 km | 2,934 | 4,411 |
+| 11 | > 5 km | 14,094 | 17,301 |
+| 12 | > 5 km | 8,606 | 13,381 |
+| 13 | > 5 km | 6,899 | 9,008 |
+| 14 | > 5 km | 8,585 | 8,989 |
+| 15 | > 5 km | 5,014 | 7,571 |
+
+Algo que se nota desde aquí: la distancia por calle puede ser mucho mayor que la línea recta. En la pareja 4 los vértices están a 350 m, pero por las calles hay que recorrer 1,270 m, porque los sentidos de circulación obligan a dar la vuelta.
+
+### Experimento
+
+Corrimos los siete algoritmos sobre las 15 parejas: 105 corridas en total. Para cada una registramos el tiempo, la longitud de la ruta, el número de vértices de la ruta y cuántos vértices expandió el algoritmo. Pusimos un límite de 60 segundos por corrida, pensando en que IDDFS o DFS podrían no terminar en las distancias largas; al final ninguna corrida llegó a ese límite. Como muchas búsquedas duran menos de un milisegundo, las que tardaron menos de un segundo se repitieron cinco veces y nos quedamos con la más rápida, igual que en el componente anterior.
+
+Estas pruebas se hicieron en una computadora distinta a la del Componente 1: una laptop con procesador Apple M5 y Python 3.11. Por eso los tiempos de las dos secciones no se deben comparar entre sí.
+
+### Resultados por categoría
+
+**Tiempo promedio (milisegundos)**
+
+| Algoritmo | ≤ 1 km | 1–5 km | > 5 km |
+|---|---|---|---|
+| BFS | 0.16 | 0.81 | 3.02 |
+| DFS | 3.73 | 3.95 | 3.09 |
+| UCS | 0.87 | 4.40 | 20.83 |
+| IDDFS | 4.60 | 57.44 | 1,060.87 |
+| Bidireccional | 0.35 | 2.64 | 16.62 |
+| Primero el mejor | 0.06 | 0.08 | 0.16 |
+| A\* | 0.35 | 1.13 | 5.89 |
+
+**Vértices expandidos (promedio)**
+
+| Algoritmo | ≤ 1 km | 1–5 km | > 5 km |
+|---|---|---|---|
+| BFS | 587 | 2,741 | 9,831 |
+| DFS | 10,289 | 10,250 | 8,737 |
+| UCS | 507 | 2,485 | 10,843 |
+| IDDFS | 13,513 | 168,531 | 3,038,038 |
+| Bidireccional | 193 | 1,414 | 7,908 |
+| Primero el mejor | 82 | 89 | 169 |
+| A\* | 171 | 533 | 2,507 |
+
+**Longitud de la ruta comparada con la más corta posible (1.00 = la más corta)**
+
+| Algoritmo | ≤ 1 km | 1–5 km | > 5 km |
+|---|---|---|---|
+| BFS | 1.01 | 1.29 | 1.19 |
+| DFS | 242.68 | 70.38 | 22.39 |
+| UCS | 1.00 | 1.00 | 1.00 |
+| IDDFS | 1.00 | 1.29 | 1.21 |
+| Bidireccional | 1.00 | 1.00 | 1.00 |
+| Primero el mejor | 1.10 | 1.19 | 1.28 |
+| A\* | 1.00 | 1.00 | 1.00 |
+
+![Tiempo por algoritmo y categoría](../results/componente2/tiempos.png)
+
+*Figura 3. Tiempo promedio de cada algoritmo por categoría de distancia. La escala vertical es logarítmica.*
+
+![Vértices expandidos por algoritmo y categoría](../results/componente2/nodos_expandidos.png)
+
+*Figura 4. Vértices expandidos en promedio. También en escala logarítmica.*
+
+![Calidad de la ruta](../results/componente2/costo_vs_optimo.png)
+
+*Figura 5. Longitud de la ruta encontrada dividida entre la longitud de la ruta más corta. La línea punteada (1) es la ruta óptima.*
+
+### Resultados por pareja
+
+**Tiempo de cada corrida (milisegundos)**
+
+| # | Categoría | BFS | DFS | UCS | IDDFS | Bidireccional | Primero el mejor | A\* |
+|---|---|---|---|---|---|---|---|---|
+| 1 | ≤ 1 km | 0.32 | 1.87 | 1.34 | 10.53 | 0.49 | 0.04 | 0.51 |
+| 2 | ≤ 1 km | 0.02 | 2.82 | 0.12 | 0.13 | 0.06 | 0.01 | 0.04 |
+| 3 | ≤ 1 km | 0.27 | 3.65 | 1.43 | 7.48 | 0.50 | 0.18 | 0.48 |
+| 4 | ≤ 1 km | 0.05 | 3.71 | 0.35 | 1.13 | 0.11 | 0.03 | 0.15 |
+| 5 | ≤ 1 km | 0.16 | 6.62 | 1.09 | 3.72 | 0.58 | 0.04 | 0.59 |
+| 6 | 1–5 km | 1.38 | 4.77 | 5.71 | 78.57 | 3.96 | 0.13 | 0.99 |
+| 7 | 1–5 km | 0.36 | 6.34 | 1.82 | 21.78 | 1.14 | 0.04 | 0.35 |
+| 8 | 1–5 km | 0.24 | 0.93 | 3.25 | 16.32 | 1.53 | 0.06 | 0.65 |
+| 9 | 1–5 km | 0.34 | 4.23 | 5.37 | 9.26 | 2.56 | 0.05 | 1.10 |
+| 10 | 1–5 km | 1.74 | 3.48 | 5.88 | 161.27 | 3.99 | 0.12 | 2.58 |
+| 11 | > 5 km | 4.72 | 0.88 | 28.68 | 3,392.41 | 29.87 | 0.22 | 11.79 |
+| 12 | > 5 km | 2.94 | 1.76 | 13.67 | 840.32 | 12.86 | 0.19 | 6.66 |
+| 13 | > 5 km | 1.91 | 4.63 | 20.86 | 152.51 | 15.50 | 0.15 | 7.53 |
+| 14 | > 5 km | 4.58 | 2.30 | 25.72 | 897.38 | 16.80 | 0.13 | 1.63 |
+| 15 | > 5 km | 0.93 | 5.88 | 15.22 | 21.73 | 8.05 | 0.10 | 1.85 |
+
+**Longitud de la ruta encontrada (metros)**
+
+| # | Categoría | BFS | DFS | UCS | IDDFS | Bidireccional | Primero el mejor | A\* |
+|---|---|---|---|---|---|---|---|---|
+| 1 | ≤ 1 km | 1,747 | 321,319 | 1,673 | 1,681 | 1,673 | 1,681 | 1,673 |
+| 2 | ≤ 1 km | 532 | 310,607 | 529 | 529 | 529 | 530 | 529 |
+| 3 | ≤ 1 km | 1,630 | 305,125 | 1,628 | 1,628 | 1,628 | 1,838 | 1,628 |
+| 4 | ≤ 1 km | 1,270 | 309,410 | 1,270 | 1,270 | 1,270 | 1,270 | 1,270 |
+| 5 | ≤ 1 km | 2,068 | 6,629 | 2,020 | 2,020 | 2,020 | 2,760 | 2,020 |
+| 6 | 1–5 km | 7,410 | 363,340 | 6,409 | 7,405 | 6,409 | 8,369 | 6,409 |
+| 7 | 1–5 km | 2,816 | 326,660 | 2,706 | 2,816 | 2,706 | 2,921 | 2,706 |
+| 8 | 1–5 km | 9,985 | 248,003 | 7,709 | 9,993 | 7,709 | 9,540 | 7,709 |
+| 9 | 1–5 km | 5,318 | 346,790 | 5,195 | 5,318 | 5,195 | 5,254 | 5,195 |
+| 10 | 1–5 km | 8,472 | 333,452 | 4,411 | 8,472 | 4,411 | 5,771 | 4,411 |
+| 11 | > 5 km | 22,000 | 205,478 | 17,301 | 23,839 | 17,301 | 24,032 | 17,301 |
+| 12 | > 5 km | 17,809 | 335,061 | 13,381 | 17,534 | 13,381 | 15,512 | 13,381 |
+| 13 | > 5 km | 9,089 | 205,773 | 9,008 | 9,300 | 9,008 | 11,801 | 9,008 |
+| 14 | > 5 km | 11,557 | 333,511 | 8,989 | 11,602 | 8,989 | 11,431 | 8,989 |
+| 15 | > 5 km | 7,851 | 114,173 | 7,571 | 7,857 | 7,571 | 9,716 | 7,571 |
+
+**Vértices expandidos**
+
+| # | Categoría | BFS | DFS | UCS | IDDFS | Bidireccional | Primero el mejor | A\* |
+|---|---|---|---|---|---|---|---|---|
+| 1 | ≤ 1 km | 1,140 | 5,379 | 803 | 30,201 | 285 | 46 | 255 |
+| 2 | ≤ 1 km | 57 | 7,886 | 58 | 366 | 29 | 9 | 17 |
+| 3 | ≤ 1 km | 974 | 10,097 | 821 | 22,595 | 264 | 257 | 218 |
+| 4 | ≤ 1 km | 202 | 10,133 | 193 | 3,438 | 57 | 43 | 67 |
+| 5 | ≤ 1 km | 562 | 17,948 | 658 | 10,964 | 330 | 55 | 298 |
+| 6 | 1–5 km | 4,672 | 13,585 | 3,420 | 236,463 | 2,136 | 143 | 488 |
+| 7 | 1–5 km | 1,290 | 13,628 | 1,042 | 62,472 | 644 | 37 | 168 |
+| 8 | 1–5 km | 787 | 2,566 | 1,539 | 48,441 | 813 | 69 | 285 |
+| 9 | 1–5 km | 1,220 | 11,717 | 3,119 | 27,874 | 1,391 | 62 | 530 |
+| 10 | 1–5 km | 5,738 | 9,754 | 3,306 | 467,407 | 2,088 | 136 | 1,196 |
+| 11 | > 5 km | 14,984 | 2,516 | 14,701 | 9,662,047 | 13,999 | 219 | 5,010 |
+| 12 | > 5 km | 9,552 | 4,880 | 7,084 | 2,385,421 | 6,016 | 219 | 2,711 |
+| 13 | > 5 km | 6,390 | 13,193 | 10,930 | 455,643 | 7,398 | 152 | 3,233 |
+| 14 | > 5 km | 15,046 | 6,553 | 13,287 | 2,624,089 | 7,901 | 143 | 704 |
+| 15 | > 5 km | 3,183 | 16,542 | 8,212 | 62,992 | 4,226 | 112 | 876 |
+
+![Rutas de cada algoritmo en la pareja más larga](../results/componente2/mapa_rutas.png)
+
+*Figura 6. Pareja 11, la más lejana (14 km en línea recta). UCS, bidireccional y A\* encuentran exactamente la misma ruta (17.3 km). BFS e IDDFS se van por el poniente, donde las calles son más largas y hay menos cruces (unos 22–24 km). Primero el mejor se desvía hacia el oriente persiguiendo la línea recta (24 km). DFS no se muestra porque su ruta recorre 205 km y cubre casi todo el mapa.*
+
+### Análisis
+
+**Calidad de la ruta.** Solo tres algoritmos encontraron siempre la ruta más corta: UCS, bidireccional y A\*. Coincidieron entre sí en las 15 parejas, y también comprobamos en las pruebas automáticas que su resultado es igual al de la función de NetworkX (que solo usamos para verificar, no en la aplicación). Los demás fallan de formas distintas:
+
+- **DFS** es inservible como planeador. Sus rutas midieron entre 3 y 587 veces lo necesario; en 14 de las 15 parejas pasaron de 100 km dentro de un mapa de 16 × 16 km. Es curioso que su tiempo casi no dependa de la distancia (unos 3–4 ms siempre): como no se dirige al destino, lo encuentra más o menos por casualidad después de recorrer buena parte del mapa.
+- **BFS e IDDFS** minimizan el número de tramos, no los metros. En distancias cortas casi no se nota, pero en la pareja 10 su ruta fue casi el doble de larga que la óptima (8.5 km contra 4.4 km). En un mapa los tramos tienen longitudes muy distintas, así que contar tramos no es buena medida.
+- **Primero el mejor** dio rutas en promedio entre 10% y 28% más largas, y hasta 39% en la pareja 11. Va directo hacia el destino, pero cuando una avenida "apunta" hacia él aunque no llegue bien, la sigue.
+
+**Tiempo.** El más rápido por mucho fue primero el mejor (menos de 0.25 ms en todas las parejas, expandiendo apenas un par de cientos de vértices), justamente porque no se preocupa por la calidad. Entre los tres algoritmos óptimos:
+
+- **UCS** es el más lento: se expande como un círculo alrededor del origen hasta alcanzar el destino, así que en distancias largas revisa buena parte del mapa (10,843 vértices en promedio).
+- **La búsqueda bidireccional** fue en promedio 1.9 veces más rápida que UCS. Dos círculos de la mitad del radio cubren menos área que uno completo.
+- **A\*** fue en promedio **4.5 veces más rápida que UCS** (hasta 15.7 veces en la pareja 14) y expandió en promedio **5.3 veces menos vértices**. Gracias a la heurística, su búsqueda tiene forma de elipse alargada hacia el destino en lugar de círculo. Fue más rápida que la bidireccional en 12 de las 15 parejas; las otras tres son parejas cortas en las que la diferencia fue de centésimas de milisegundo.
+
+**IDDFS** fue, por mucho, el más lento: en la pareja 11 expandió 9.6 millones de vértices y tardó 3.4 segundos, para terminar con una ruta 38% más larga que la óptima. Cada vez que aumenta el límite repite todo el trabajo anterior, y la ruta de esa pareja pasa por 99 tramos de calle, así que tuvo que hacer 100 iteraciones (límite 0 a 99), cada una más grande que la anterior. IDDFS tiene sentido cuando la memoria es el problema, pero en un mapa de 18 mil vértices la memoria no es una limitación.
+
+### Algoritmo por defecto: A\*
+
+Elegimos **A\*** como algoritmo por defecto del planeador:
+
+1. **Siempre encuentra la ruta más corta**, igual que UCS y la búsqueda bidireccional. Para un planeador de rutas, y en especial para el servicio de emergencias, no es aceptable una ruta 20% o 40% más larga a cambio de unos milisegundos, como pasaría con primero el mejor o BFS.
+2. **Es el más rápido de los algoritmos óptimos**: en las distancias largas, que son las que más tardan, promedió 5.9 ms contra 16.6 ms de la bidireccional y 20.8 ms de UCS.
+3. **Su ventaja crece con la distancia**, porque la heurística descarta más mapa mientras más lejos esté el destino. Eso lo hace el más adecuado si el mapa crece.
+4. Funciona igual si en lugar de metros se busca la ruta **más rápida en tiempo**: basta con dividir la distancia en línea recta entre la velocidad máxima del mapa para que la estimación siga sin exagerar. La interfaz usa esto para dar el tiempo estimado de llegada.
+
+### Conclusión del componente
+
+Elegir un algoritmo de búsqueda es un equilibrio entre la calidad de la ruta y el tiempo. Los algoritmos que no usan el peso de las calles (BFS, DFS e IDDFS) dan rutas peores, y en el caso de IDDFS además lentas. Primero el mejor es rapidísimo pero no es confiable. A\* reúne lo mejor: la misma ruta que UCS en una fracción del tiempo. Por eso es el algoritmo que usa el planeador, y el que usa el servicio de emergencias para llevar a cada persona a su hospital.
 
 ---
 
@@ -175,7 +361,11 @@ Por último, como mi fase era la base para mis compañeros, puse mucho cuidado e
 
 ### Carlos
 
-> _Pendiente._
+Lo que más me sorprendió de esta parte fue la diferencia entre lo que dice la teoría y lo que pasa en un mapa real. En clase BFS e IDDFS parecen buenas opciones porque encuentran "el camino más corto", pero en un mapa de calles eso significa el camino con menos cruces, que puede ser el doble de largo en kilómetros. Ver las rutas dibujadas sobre el mapa, con DFS dando vueltas por toda la ciudad para recorrer 300 km en un área de 16 km, hizo muy claro por qué importa qué es lo que cada algoritmo está optimizando.
+
+También aprendí que los detalles de implementación cambian mucho los resultados. El grafo es dirigido, así que la búsqueda bidireccional tuvo que retroceder por las calles que llegan a cada vértice y no por las que salen, y la condición para detenerse no es simplemente "cuando las dos búsquedas se tocan", sino cuando ya no puede existir una unión mejor. Con IDDFS me di cuenta de que la versión de libro no termina nunca en un mapa con tantos ciclos, y tuve que agregar una memoria de profundidad para que fuera utilizable. Escribir pruebas que compararan mis resultados contra NetworkX me dio la confianza de que los algoritmos óptimos realmente lo eran.
+
+Por último, me gustó que la decisión final saliera de los datos y no de una suposición. Esperábamos que A\* ganara, pero fue interesante medir cuánto: más de cuatro veces más rápido que UCS dando exactamente la misma ruta, y con una ventaja que crece con la distancia.
 
 ### Max
 

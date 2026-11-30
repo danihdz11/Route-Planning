@@ -10,11 +10,12 @@ Aquí se anotan las decisiones que afectan a todo el equipo. Cuando una decisió
 | 4 | Árbol KD propio o de librería | Daniel | **Decidido** |
 | 12 | Conectividad del grafo | Daniel | **Decidido** |
 | 13 | Ubicación del entorno virtual | Daniel | **Decidido** |
-| 5 | Métrica para clasificar parejas por distancia | Carlos | Propuesto |
-| 6 | SimpleAI o implementación propia | Carlos | Pendiente |
-| 7 | Peso de las aristas | Carlos | Propuesto |
-| 8 | Límite de tiempo para algoritmos lentos | Carlos | Propuesto |
-| 9 | Algoritmo por defecto del planeador | Carlos | Pendiente (se decide con datos) |
+| 5 | Métrica para clasificar parejas por distancia | Carlos | **Decidido** |
+| 6 | SimpleAI o implementación propia | Carlos | **Decidido** |
+| 7 | Peso de las aristas | Carlos | **Decidido** |
+| 8 | Límite de tiempo para algoritmos lentos | Carlos | **Decidido** |
+| 9 | Algoritmo por defecto del planeador | Carlos | **Decidido** |
+| 14 | Variante de IDDFS y de búsqueda bidireccional | Carlos | **Decidido** |
 | 10 | Qué cuenta como "hospital" | Max | Pendiente |
 | 11 | Librería de la interfaz | Max | Propuesto |
 
@@ -40,26 +41,35 @@ Aquí se anotan las decisiones que afectan a todo el equipo. Cuando una decisió
 
 ## 5. Métrica para clasificar parejas (≤1000 m, 1000–5000 m, >5000 m)
 
-- **Propuesta:** distancia geodésica en línea recta entre los nodos (`geopy.distance.distance` o haversine), igual que en el ejemplo del profesor. Se reporta también la longitud real de la ruta encontrada.
+- **Decisión:** distancia en línea recta entre los dos nodos con **haversine** (`src.utils.distances.node_haversine`), sobre el grafo lat/lon. Es la misma función que usa la heurística, para que todo el proyecto mida igual. Las parejas se sortean con `random.Random(42)` y se asignan a su categoría (≤1000, 1000–5000, >5000 m) hasta tener 5 en cada una, sin repetir nodos. Están en `data/parejas_componente2.csv`. También se reporta la longitud real de la ruta, que llega a ser 3.6 veces la línea recta (pareja 4: 350 m contra 1,270 m).
 
 ## 6. SimpleAI o implementación propia
 
-- **Propuesta:** implementación propia, por el control sobre métricas (nodos expandidos, límites de tiempo) y la búsqueda bidireccional en grafo dirigido.
-- **Decisión:** _pendiente_
+- **Decisión:** **implementación propia** de los 7 algoritmos (`src/search/`). No se usa SimpleAI ni ninguna función de rutas de NetworkX/OSMnx. NetworkX solo aparece en `tests/test_search.py` para verificar la optimalidad.
+- **Justificación:** control total sobre lo que se mide (nodos expandidos, tiempo límite, orden de exploración para animar en la interfaz). Además, la búsqueda bidireccional en un grafo dirigido necesita recorrer `G.pred` hacia atrás, y con una implementación propia se evita el costo de envolver el grafo en las clases de SimpleAI.
 
 ## 7. Peso de las aristas
 
-- **Propuesta:** `length` (metros) para el benchmark. Opcionalmente `travel_time` en la interfaz para dar tiempo estimado de llegada.
+- **Decisión:** `length` (metros) en el benchmark y por defecto en el planeador. Todos los algoritmos y `RoutePlanner` aceptan `weight="travel_time"` (segundos). En ese caso la heurística se divide entre la velocidad máxima del grafo para seguir siendo admisible. `RoutePlanner.travel_time(path)` da el tiempo estimado de cualquier ruta.
+- Entre aristas paralelas del `MultiDiGraph` se toma la de menor peso.
 
 ## 8. Límite de tiempo
 
-- **Propuesta:** 60 s por corrida (sobre todo para IDDFS y DFS en distancias largas). Si se excede, se reporta como "no terminó" con el tiempo límite.
+- **Decisión:** 60 s por corrida (`timeout=60`). Si se excede, `SearchResult.timed_out=True` y se reporta como "no terminó".
+- **Resultado:** ninguna de las 105 corridas llegó al límite. La más lenta fue IDDFS en la pareja 11 (≈3.4 s).
 
 ## 9. Algoritmo por defecto
 
-- **Hipótesis:** A* con heurística de distancia en línea recta.
-- **Decisión:** _pendiente, se decide con los resultados del benchmark_
-- **Justificación:** _pendiente_
+- **Decisión:** **A\*** con heurística haversine (`DEFAULT_ALGORITHM = "astar"` en `src/planner.py`).
+- **Justificación (datos en `results/componente2/`):**
+  - Óptimo: dio la misma longitud que UCS y que la bidireccional en las 15 parejas, verificado contra `nx.shortest_path_length` en las pruebas.
+  - Es el óptimo más rápido: en promedio 4.5× más rápido que UCS (hasta 15.7×) y expande 5.3× menos nodos. En parejas >5 km promedió 5.9 ms, contra 16.6 ms de la bidireccional y 20.8 ms de UCS.
+  - Primero el mejor es más rápido (<0.25 ms), pero da rutas hasta 39% más largas. BFS e IDDFS dan rutas hasta 92% más largas. DFS, de 3 a 587 veces la óptima.
+
+## 14. Variante de IDDFS y de búsqueda bidireccional
+
+- **IDDFS:** cada iteración es una DFS limitada que guarda la menor profundidad con la que llegó a cada nodo, y solo lo vuelve a expandir si llega por un camino con menos aristas. Sin esto, en un grafo con tantos ciclos (manzanas) la DLS de árbol crece exponencialmente y no termina. Sigue siendo iterativa en profundidad (repite todo con límite 0, 1, 2, ...) y da la ruta con menos aristas, igual que BFS.
+- **Bidireccional:** UCS bidireccional (Dijkstra bidireccional). Hacia adelante por `G.succ` y hacia atrás por `G.pred`; en cada paso se expande el lado con menor costo en el tope. Se detiene cuando `tope_adelante + tope_atrás ≥ μ`, la mejor unión encontrada. Es óptima, a diferencia de una BFS bidireccional.
 
 ## 10. Qué cuenta como "hospital"
 

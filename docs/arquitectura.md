@@ -17,7 +17,7 @@ Route-Planning/
 │   ├── graph.graphml            # Grafo en lat/lon
 │   ├── graph_proj.graphml       # Grafo proyectado (UTM 13N)
 │   ├── coordenadas_componente1.csv
-│   ├── parejas_componente2.csv
+│   ├── parejas_componente2.csv  # 15 parejas del benchmark (Carlos)
 │   ├── hospitales.geojson
 │   └── voronoi.geojson
 ├── src/
@@ -125,7 +125,7 @@ def node_euclidean(G_proj, u, v) -> float: ...        # línea recta entre nodos
 
 Los IDs de nodo son los mismos en `G` y `G_proj`, así que un nodo encontrado con `NearestNodeFinder` (grafo proyectado) se puede usar directamente en `G`.
 
-### Fase 2 (Carlos)
+### Fase 2 (Carlos) — implementada
 
 ```python
 # src/search/base.py
@@ -133,24 +133,51 @@ Los IDs de nodo son los mismos en `G` y `G_proj`, así que un nodo encontrado co
 class SearchResult:
     algorithm: str
     path: list[int]              # IDs de nodo, de origen a destino ([] si no hay ruta)
-    cost: float                  # metros (o segundos si weight='travel_time')
+    cost: float                  # metros (o segundos si weight='travel_time'); inf si no hay ruta
     nodes_expanded: int
     elapsed: float               # segundos
     found: bool
-    explored_order: list[int] | None = None   # opcional, para animaciones en la UI
+    explored_order: list[int] | None = None   # solo si se llama con record=True (animaciones en la UI)
+    timed_out: bool = False      # se alcanzó `timeout` sin encontrar ruta
+    weight: str = "length"
+    extra: dict                  # p. ej. {'depth_limit': 99} en IDDFS
+    num_nodes                    # propiedad: len(path)
 
 # Firma común de los 7 algoritmos (src/search/*.py)
-def algoritmo(G, start: int, goal: int, weight: str = "length", **kwargs) -> SearchResult: ...
+def algoritmo(G, start: int, goal: int, weight: str = "length",
+              timeout: float | None = None, record: bool = False, **kwargs) -> SearchResult: ...
+# iddfs acepta además max_depth.
 
-ALGORITHMS: dict[str, Callable]   # {"bfs": bfs, "dfs": dfs, ..., "astar": astar}
+# src/search/__init__.py
+ALGORITHMS: dict[str, Callable]   # {"bfs", "dfs", "ucs", "iddfs", "bidirectional", "greedy", "astar"}
+ALGORITHM_NAMES: dict[str, str]   # nombre legible en español para la interfaz ("astar" -> "A*")
 
 # src/planner.py
+DEFAULT_ALGORITHM = "astar"
 class RoutePlanner:
-    def __init__(self, G, finder: NearestNodeFinder, algorithm: str = "<por defecto>"): ...
-    def route(self, origin, destination, algorithm: str | None = None) -> SearchResult:
-        """origin/destination: node_id (int) o (lat, lon)."""
-    def path_coords(self, path: list[int]) -> list[tuple[float, float]]:
-        """Lista de (lat, lon) para dibujar la ruta."""
+    def __init__(self, G, finder: NearestNodeFinder | None = None,
+                 algorithm: str = DEFAULT_ALGORITHM, weight: str = "length"): ...
+        """G en lat/lon. finder solo es necesario si se pasan coordenadas."""
+    def route(self, origin, destination, algorithm: str | None = None,
+              weight: str | None = None, **kwargs) -> SearchResult:
+        """origin/destination: node_id (int) o (lat, lon). kwargs: timeout, record, max_depth."""
+    def compare(self, origin, destination, algorithms=None, **kwargs) -> dict[str, SearchResult]:
+        """Corre varios algoritmos sobre la misma pareja (modo comparación de la interfaz)."""
+    def to_node(self, location) -> int: ...
+    def path_coords(self, path: list[int], detailed: bool = True) -> list[tuple[float, float]]:
+        """(lat, lon) para dibujar la ruta; detailed=True sigue la geometría real de las calles."""
+    def travel_time(self, path: list[int]) -> float:
+        """Tiempo estimado (s) de la ruta según 'travel_time' (para el ETA de emergencias)."""
+```
+
+Ejemplo de uso (Max):
+
+```python
+G, G_proj = load_graph(), load_graph(projected=True)
+planner = RoutePlanner(G, NearestNodeFinder(G_proj))          # A* por defecto
+r = planner.route((20.6769, -103.4320), hospital_node_id)
+coords, eta_s = planner.path_coords(r.path), planner.travel_time(r.path)
+r = planner.route(a, b, algorithm="ucs", record=True)          # r.explored_order para animar
 ```
 
 ### Fase 3 (Max)
@@ -173,6 +200,7 @@ class EmergencyService:
 
 ## Notas técnicas generales
 
-- El grafo de OSMnx es un `MultiDiGraph`: puede haber varias aristas entre dos nodos. Para el costo, usar la de menor `length`.
+- El grafo de OSMnx es un `MultiDiGraph`: puede haber varias aristas entre dos nodos. Para el costo, usar la de menor `length` (`src.search.base.edge_cost` / `path_cost`).
+- `load_graph()` regresa siempre **el mismo objeto** (está en caché). No modificar el grafo: lo comparten todos los módulos.
 - Los IDs de nodo son enteros; al cargar desde GraphML, OSMnx los convierte bien, pero hay que verificarlo.
 - Todas las distancias "en línea recta" del proyecto deben calcularse igual (ver [decisiones_tecnicas.md](decisiones_tecnicas.md)).

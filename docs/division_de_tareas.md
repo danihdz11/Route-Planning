@@ -57,10 +57,10 @@ Una fase se considera terminada y lista para la siguiente cuando cumple lo sigui
 
 ### Carlos → Max
 
-- [ ] Los 7 algoritmos regresan un `SearchResult` con la misma estructura (ver [arquitectura.md](arquitectura.md)).
-- [ ] `RoutePlanner(G).route(origen, destino)` funciona tanto con IDs de nodo como con coordenadas (lat, lon).
-- [ ] El algoritmo por defecto está definido y justificado en [decisiones_tecnicas.md](decisiones_tecnicas.md).
-- [ ] Resultados del Componente 2 guardados en `results/componente2/`.
+- [x] Los 7 algoritmos regresan un `SearchResult` con la misma estructura (ver [arquitectura.md](arquitectura.md)).
+- [x] `RoutePlanner(G, finder).route(origen, destino)` funciona tanto con IDs de nodo como con coordenadas (lat, lon). Sin `finder` solo acepta IDs de nodo.
+- [x] El algoritmo por defecto está definido y justificado en [decisiones_tecnicas.md](decisiones_tecnicas.md) (A\*).
+- [x] Resultados del Componente 2 guardados en `results/componente2/`.
 
 ### Max → Entrega final
 

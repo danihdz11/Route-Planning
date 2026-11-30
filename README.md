@@ -17,6 +17,14 @@ py -3.11 -m venv "$env:USERPROFILE\.venvs\route-planning"
 pip install -r requirements.txt
 ```
 
+En macOS / Linux:
+
+```bash
+python3.11 -m venv ~/.venvs/route-planning
+source ~/.venvs/route-planning/bin/activate
+pip install -r requirements.txt
+```
+
 ## Uso
 
 Todos los comandos se ejecutan desde la raíz del repo con el entorno activado.
@@ -27,6 +35,9 @@ python -m src.graph_loader
 
 # Componente 1: árbol KD vs. búsqueda exhaustiva (resultados en results/componente1/)
 python -m experiments.componente1_benchmark
+
+# Componente 2: 7 algoritmos × 15 parejas = 105 corridas (resultados en results/componente2/)
+python -m experiments.componente2_benchmark            # --nuevas para volver a sortear las parejas
 
 # Pruebas
 python -m pytest
@@ -42,6 +53,13 @@ G = load_graph()                      # grafo en lat/lon
 G_proj = load_graph(projected=True)   # grafo en metros (UTM 13N)
 finder = NearestNodeFinder(G_proj)    # construye el árbol KD
 node_id, dist_m = finder.find(20.6769, -103.4320)
+
+from src.planner import RoutePlanner
+planner = RoutePlanner(G, finder)     # A* por defecto
+r = planner.route((20.6769, -103.4320), (20.7213, -103.3923))   # (lat, lon) o IDs de nodo
+print(r.cost, r.nodes_expanded, r.elapsed)                      # metros, nodos, segundos
+coords = planner.path_coords(r.path)                            # [(lat, lon), ...] para dibujar
+planner.route(r.path[0], r.path[-1], algorithm="bidirectional") # cualquiera de los 7 algoritmos
 ```
 
 ## Equipo y orden de trabajo
@@ -62,7 +80,7 @@ node_id, dist_m = finder.find(20.6769, -103.4320)
 - [arquitectura.md](docs/arquitectura.md): estructura de carpetas, módulos y las interfaces (funciones/clases) que cada fase le entrega a la siguiente.
 - [entorno_y_convenciones.md](docs/entorno_y_convenciones.md): instalación, dependencias, flujo de Git y estilo de código.
 - [decisiones_tecnicas.md](docs/decisiones_tecnicas.md): registro de decisiones (ciudad elegida, métrica de distancia, algoritmo por defecto, etc.).
-- [reporte/](docs/reporte/): notas técnicas por componente ([Componente 1](docs/reporte/componente1.md)).
+- [reporte/](docs/reporte/): notas técnicas por componente ([Componente 1](docs/reporte/componente1.md), [Componente 2](docs/reporte/componente2.md)).
 
 ## Reporte de entrega
 

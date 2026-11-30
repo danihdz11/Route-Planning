@@ -30,19 +30,19 @@ Este documento resume **todo lo que pide el profesor**. Úsenlo como checklist a
 
 ## Componente 2 — Planeador de rutas
 
-- [ ] Implementar (o usar con SimpleAI) los 7 algoritmos:
-  - [ ] BFS
-  - [ ] DFS
-  - [ ] UCS
-  - [ ] IDDFS
-  - [ ] Búsqueda bidireccional
-  - [ ] Búsqueda primero el mejor (greedy best-first)
-  - [ ] A*
-- [ ] Seleccionar **5 parejas** de vértices a **≤ 1000 m** y correr los 7 algoritmos en cada una.
-- [ ] Seleccionar **5 parejas** de vértices **entre 1000 y 5000 m** y correr los 7 algoritmos.
-- [ ] Seleccionar **5 parejas** de vértices a **> 5000 m** y correr los 7 algoritmos.
-- [ ] **Reportar los tiempos** de cada algoritmo en cada pareja (3 categorías × 5 parejas × 7 algoritmos = 105 corridas).
-- [ ] Con base en los resultados, **elegir el algoritmo por defecto** del planeador y justificarlo.
+- [x] Implementar (o usar con SimpleAI) los 7 algoritmos:
+  - [x] BFS
+  - [x] DFS
+  - [x] UCS
+  - [x] IDDFS
+  - [x] Búsqueda bidireccional
+  - [x] Búsqueda primero el mejor (greedy best-first)
+  - [x] A*
+- [x] Seleccionar **5 parejas** de vértices a **≤ 1000 m** y correr los 7 algoritmos en cada una.
+- [x] Seleccionar **5 parejas** de vértices **entre 1000 y 5000 m** y correr los 7 algoritmos.
+- [x] Seleccionar **5 parejas** de vértices a **> 5000 m** y correr los 7 algoritmos.
+- [x] **Reportar los tiempos** de cada algoritmo en cada pareja (3 categorías × 5 parejas × 7 algoritmos = 105 corridas).
+- [x] Con base en los resultados, **elegir el algoritmo por defecto** del planeador y justificarlo (A\*).
 
 ## Componente 3 — Servicio de emergencias
 

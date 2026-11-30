@@ -11,6 +11,7 @@ py -3.11 -m venv "$env:USERPROFILE\.venvs\route-planning"
 pip install -r requirements.txt
 ```
 
+- En macOS/Linux: `python3.11 -m venv ~/.venvs/route-planning && source ~/.venvs/route-planning/bin/activate && pip install -r requirements.txt` (con Homebrew: `brew install python@3.11`).
 - En Cursor/VS Code, seleccionar ese intérprete con *Python: Select Interpreter*.
 
 > En Windows, `geopandas`/`shapely`/`pyproj` ya se instalan con *wheels* desde pip. Si hay problemas, usar conda: `conda create -n rutas -c conda-forge python=3.11 osmnx`.

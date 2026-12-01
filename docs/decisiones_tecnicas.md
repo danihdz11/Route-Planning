@@ -16,8 +16,9 @@ Aquí se anotan las decisiones que afectan a todo el equipo. Cuando una decisió
 | 8 | Límite de tiempo para algoritmos lentos | Carlos | **Decidido** |
 | 9 | Algoritmo por defecto del planeador | Carlos | **Decidido** |
 | 14 | Variante de IDDFS y de búsqueda bidireccional | Carlos | **Decidido** |
-| 10 | Qué cuenta como "hospital" | Max | Pendiente |
-| 11 | Librería de la interfaz | Max | Propuesto |
+| 10 | Qué cuenta como "hospital" | Max | **Decidido** |
+| 11 | Librería de la interfaz | Max | **Decidido** |
+| 15 | Cálculo y recorte del Voronoi | Max | **Decidido** |
 
 ---
 
@@ -74,11 +75,23 @@ Aquí se anotan las decisiones que afectan a todo el equipo. Cuando una decisió
 ## 10. Qué cuenta como "hospital"
 
 - **Opciones:** solo `amenity=hospital`, o incluir también `amenity=clinic` y `healthcare=centre`. Más puntos hacen un Voronoi más fino, pero pueden incluir consultorios pequeños que no atienden emergencias.
-- **Decisión:** _pendiente_
+- **Decisión:** hospitales **y** unidades públicas de primer contacto (`src/emergency/hospitals.py`):
+  - Se incluye todo lo etiquetado `amenity=hospital` o `healthcare=hospital`, más las clínicas cuyo nombre es de una unidad pública: Centro de Salud, Cruz Verde / Cruz Roja, IMSS, ISSSTE.
+  - Se excluye lo que no tiene nombre, lo marcado `emergency=no` y lo que no atiende urgencias generales (spa, masaje, podología, fisioterapia, psiquiátrico).
+  - Duplicados: mismo nombre o a menos de 200 m (se conserva el polígono sobre el nodo).
+  - Resultado: 40 registros de OSM → **20 lugares**, guardados en `data/hospitales.geojson`.
+- **Justificación:** sin las unidades públicas, el norte y el poniente del mapa quedarían con 1 o 2 hospitales para más de 100 km². Las clínicas privadas pequeñas se dejaron fuera porque no hay forma de saber en OSM si atienden urgencias.
 
 ## 11. Librería de la interfaz
 
-- **Propuesta:** Streamlit + Folium (`streamlit-folium`), por rapidez de desarrollo y mapas interactivos en el navegador.
+- **Decisión:** Streamlit + Folium (`streamlit-folium`), en `src/ui/app.py`. Se corre con `streamlit run src/ui/app.py`.
+- **Justificación:** mapas interactivos de Leaflet en el navegador con poco código, captura de clics en el mapa y caché de recursos (`@st.cache_resource`) para cargar el grafo, el árbol KD y el Voronoi una sola vez. La animación de la búsqueda usa el plugin `TimestampedGeoJson` de Folium.
+
+## 15. Cálculo y recorte del Voronoi
+
+- **Decisión:** `shapely.voronoi_polygons(..., ordered=True)` sobre los centroides de los hospitales **en UTM 13N**, recortado al **casco convexo de los nodos del grafo**. La celda de un punto se busca con el índice espacial (árbol R) de GeoPandas (`sindex.query(..., predicate="intersects")`).
+- **Casos borde:** un punto fuera del casco pero a ≤500 m se asigna al hospital más cercano en línea recta; más lejos lanza `OutsideMapError`. Si no hubiera ruta al hospital de la celda, se prueba el siguiente más cercano (no pasa en la práctica por la decisión #12).
+- **Evaluación:** el hospital de la celda es el más cercano por calle en el 69% de 500 nodos al azar (ver `results/componente3/resumen.md`).
 
 ## 12. Conectividad del grafo
 

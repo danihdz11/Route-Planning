@@ -64,8 +64,8 @@ Una fase se considera terminada y lista para la siguiente cuando cumple lo sigui
 
 ### Max → Entrega final
 
-- [ ] El servicio de emergencias funciona de punta a punta.
-- [ ] La interfaz corre con un solo comando documentado en el `README.md` raíz.
+- [x] El servicio de emergencias funciona de punta a punta.
+- [x] La interfaz corre con un solo comando documentado en el `README.md` raíz.
 - [ ] Video grabado.
 - [ ] Checklist de [requerimientos.md](requerimientos.md) completo.
 

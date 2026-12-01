@@ -26,7 +26,15 @@ La plataforma está formada por tres partes que dependen una de la otra:
 2. **Planeador de rutas.** Con el vértice de origen y el de destino, el planeador busca una ruta entre ellos. Comparamos siete algoritmos de búsqueda (BFS, DFS, UCS, IDDFS, búsqueda bidireccional, primero el mejor y A*) y elegimos uno para dejarlo por defecto.
 3. **Servicio de emergencias.** Ubicamos los hospitales de la zona y dividimos el mapa con un diagrama de Voronoi, de modo que cada hospital tiene su área de influencia. Dado un punto, la aplicación identifica en qué área cae y traza la ruta al hospital correspondiente.
 
-> **Pendiente (Max):** describir la interfaz gráfica: cómo se seleccionan el origen y el destino, cómo se ven las rutas y las regiones de Voronoi, y qué opciones tiene el usuario.
+### Interfaz gráfica
+
+Para usar la plataforma construimos una aplicación web con Streamlit y mapas interactivos de Leaflet (con la librería Folium). Se abre en el navegador y tiene tres modos, que se eligen en la barra lateral:
+
+- **Planeador.** El usuario marca el origen y el destino haciendo clic en el mapa, eligiéndolos de una lista de lugares conocidos o buscando una dirección. La ruta se dibuja siguiendo la forma real de las calles, y junto al mapa aparecen la distancia, el tiempo estimado de llegada, el tiempo que tardó el algoritmo y cuántos vértices expandió. En la barra lateral se puede cambiar el algoritmo (A\* por defecto) y elegir si se busca la ruta más corta en distancia o en tiempo. Hay dos opciones extra pensadas para ver cómo trabajan los algoritmos: **mostrar los vértices explorados**, coloreados del morado (los primeros) al amarillo (los últimos), con la opción de **animar la búsqueda** paso a paso; y el **modo comparación**, que corre los siete algoritmos sobre el mismo origen y destino, dibuja todas las rutas con un color por algoritmo y muestra una tabla con la distancia, qué tanto más larga es cada ruta que la óptima, el tiempo de cálculo y los vértices expandidos.
+- **Emergencias.** El mapa muestra las zonas de Voronoi coloreadas y los hospitales. Al hacer clic en cualquier punto, la aplicación resalta la zona en la que cae, traza la ruta al hospital correspondiente y muestra su nombre, la distancia y el tiempo estimado de llegada. Además indica si ese hospital es también el más cercano siguiendo las calles.
+- **Resultados.** Reúne las gráficas y tablas de los tres experimentos.
+
+El grafo, el árbol KD y la partición de Voronoi se cargan una sola vez al abrir la aplicación (unos segundos); después, cada ruta se calcula en milisegundos.
 
 ---
 
@@ -341,11 +349,121 @@ Elegir un algoritmo de búsqueda es un equilibrio entre la calidad de la ruta y 
 
 ## 4. Resultados de la evaluación del sistema de emergencias
 
-> **Pendiente (Max).** Esta sección debe incluir:
-> - Cuántos hospitales y centros de salud se encontraron, de dónde se obtuvieron y qué criterio se usó para incluirlos.
-> - El mapa con la partición de Voronoi y las áreas de influencia de cada hospital.
-> - Ejemplos de ubicaciones con el hospital asignado, la ruta, la distancia y el tiempo estimado.
-> - Limitaciones observadas; por ejemplo, el Voronoi usa distancia en línea recta y no distancia por calle.
+### El problema
+
+El último componente responde una pregunta concreta: si alguien tiene una emergencia en un punto del mapa, ¿a qué hospital debe ir y por dónde? Para contestarla rápido no conviene calcular la ruta a todos los hospitales cada vez. La idea es dividir el mapa de antemano en "zonas de influencia", una por hospital, de modo que baste con ver en qué zona cae la persona para saber cuál le toca. Esa división es un **diagrama de Voronoi**: cada zona contiene todos los puntos que están más cerca de su hospital que de cualquier otro.
+
+### Hospitales y centros de salud
+
+Obtuvimos los lugares de salud de OpenStreetMap con OSMnx, en la misma área de 16 × 16 km del grafo. La consulta pidió todo lo etiquetado como hospital, clínica o centro de salud y regresó **40 registros**. Muchos no servían para un servicio de emergencias, así que los filtramos con este criterio:
+
+- **Se incluyen** todos los hospitales y las unidades públicas de primer contacto: Centros de Salud, Cruz Verde, IMSS e ISSSTE. Estas unidades atienden urgencias aunque no sean hospitales grandes, y sin ellas el norte y el poniente del mapa quedarían sin cobertura.
+- **Se excluyen** los lugares sin nombre, los que OpenStreetMap marca explícitamente como "sin servicio de urgencias", consultorios que no atienden emergencias (un spa, un masajista, un podólogo, una clínica de fisioterapia) y el hospital psiquiátrico, que no atiende urgencias generales.
+- **Se quitan duplicados.** En OpenStreetMap un mismo hospital puede aparecer dos veces (por ejemplo, el edificio y el terreno). Consideramos como el mismo lugar los registros con el mismo nombre o a menos de 200 m entre sí.
+
+Muchos hospitales están dibujados como polígonos (el contorno del edificio o del terreno), así que usamos su centro, calculado en las coordenadas planas UTM del Componente 1. Después, con el **árbol KD del Componente 1**, buscamos el vértice del grafo más cercano a cada uno; ese vértice es el destino de las rutas. Quedaron **20 hospitales y centros de salud**:
+
+| # | Nombre | Tipo | Distancia a su vértice (m) | Área de su zona (km²) |
+|---|---|---|---|---|
+| 0 | CID - Sucursal San Francisco de Asis | Hospital | 66 | 2.24 |
+| 1 | Centro Medico Puerta de Hierro | Hospital | 77 | 10.08 |
+| 2 | Centro de Salud Santa Margarita | Unidad pública | 20 | 11.23 |
+| 3 | Centro de Salud Tesistán | Unidad pública | 34 | 26.15 |
+| 4 | Centro de Salud Zapopan Norte No 1 | Hospital | 76 | 2.61 |
+| 5 | Cruz Verde Santa Lucía | Unidad pública | 33 | 40.47 |
+| 6 | Cruz Verde de Zapopan | Hospital | 51 | 4.95 |
+| 7 | Hospital Angeles del Carmen | Hospital | 81 | 3.98 |
+| 8 | Hospital Dr. Ángel Leaño | Hospital | 226 | 39.00 |
+| 9 | Hospital General de Zapopan (Civil) (Hospitalito) | Hospital | 49 | 1.14 |
+| 10 | Hospital Jardines de Guadalupe | Hospital | 23 | 17.62 |
+| 11 | Hospital Real de San José | Hospital | 79 | 50.93 |
+| 12 | Hospital Regional Dr. Valentín Gómez Farías | Hospital | 70 | 2.16 |
+| 13 | Hospital San Javier | Hospital | 78 | 3.70 |
+| 14 | Hospital San Pío | Hospital | 42 | 1.34 |
+| 15 | Hospital Santa María Chapalita | Hospital | 52 | 2.07 |
+| 16 | Hospital Vallarta | Hospital | 54 | 2.95 |
+| 17 | IMSS Clínica Número 53 | Unidad pública | 49 | 0.72 |
+| 18 | Real San José | Hospital | 54 | 3.69 |
+| 19 | Unidad Médica Familiar ISSSTE - Tuzanía | Hospital | 111 | 5.40 |
+
+Casi todos los hospitales quedaron a menos de 100 m de su vértice. La excepción es el Hospital Dr. Ángel Leaño (226 m), que está dentro del campus de la Universidad Autónoma de Guadalajara, rodeado de vialidades internas que no forman parte de la red de calles para autos. Es el mismo efecto que vimos con el Estadio Akron en el Componente 1.
+
+### Partición de Voronoi
+
+Calculamos el diagrama de Voronoi con los 20 hospitales como semillas, **en coordenadas UTM** (metros) y no en latitud y longitud, para que las fronteras entre zonas estén realmente a la misma distancia de los dos hospitales. Cada frontera es la mediatriz entre dos hospitales vecinos. Como el diagrama original se extiende al infinito, recortamos cada zona al contorno del área del mapa (el polígono convexo más pequeño que contiene todos los vértices del grafo). Construir la partición tomó unos **0.1 segundos**, y solo se hace una vez, al abrir la aplicación.
+
+![Partición de Voronoi](../results/componente3/voronoi.png)
+
+*Figura 7. Partición de Voronoi del mapa. Cada color es la zona de influencia de un hospital (cruces rojas, numeradas como en la tabla anterior).*
+
+La figura muestra muy bien cómo están distribuidos los hospitales en la zona. Hacia el oriente, en la parte más urbanizada (Zapopan centro, Chapalita, Providencia), hay muchos hospitales y sus zonas son pequeñas: la del IMSS Clínica 53 mide apenas 0.72 km². Hacia el poniente y el norte, en cambio, hay pocos, y sus zonas son enormes: la del Hospital Real de San José mide 51 km² y la de la Cruz Verde Santa Lucía, 40 km². Una persona en esas zonas tiene en promedio un hospital mucho más lejos.
+
+### Cómo funciona el servicio
+
+Dada una ubicación en latitud y longitud, el servicio hace lo siguiente:
+
+1. **Convierte la ubicación a coordenadas UTM**, con la misma transformación del Componente 1.
+2. **Busca la zona de Voronoi que contiene el punto.** Para no revisar las 20 zonas una por una, usamos un índice espacial (un árbol R), que primero descarta las zonas cuyo rectángulo envolvente no contiene el punto. Esta búsqueda tardó en promedio **0.26 ms**.
+3. **Obtiene el hospital de esa zona.**
+4. **Encuentra el vértice del grafo más cercano a la persona** con el árbol KD.
+5. **Calcula la ruta** desde ese vértice hasta el vértice del hospital con el planeador del Componente 2, es decir, con **A\***. En los ejemplos tardó en promedio **1.7 ms**.
+6. **Regresa** el hospital, la ruta dibujada sobre las calles, la distancia y el **tiempo estimado de llegada**, calculado con la velocidad de cada calle.
+
+También consideramos dos casos especiales. Si el punto cae fuera del mapa, pero a menos de 500 m del borde, se le asigna el hospital más cercano en línea recta; si está más lejos, la aplicación avisa que la ubicación está fuera del área. Y si por alguna razón no hubiera ruta hacia el hospital de la zona, el servicio prueba con el siguiente hospital más cercano. Como el grafo conserva solo la parte en la que desde cualquier punto se puede llegar a cualquier otro, en la práctica siempre hay ruta.
+
+### Ejemplos
+
+Usamos como ubicaciones de emergencia los mismos 20 lugares del Componente 1. Además de la ruta al hospital de la zona, calculamos cuál es el hospital **realmente** más cercano siguiendo las calles, para ver si el Voronoi acierta:
+
+| Ubicación | Hospital asignado (Voronoi) | Ruta (km) | Llegada estimada (min) | ¿Es el más cercano por calle? |
+|---|---|---|---|---|
+| Tec de Monterrey campus Guadalajara | Hospital Real de San José | 4.85 | 5.7 | No: Centro de Salud Santa Margarita (3.74 km) |
+| Plaza Galerías Guadalajara | Hospital Jardines de Guadalupe | 2.35 | 3.4 | Sí |
+| Andares | Centro Medico Puerta de Hierro | 1.53 | 1.9 | Sí |
+| Estadio Akron | Hospital Jardines de Guadalupe | 6.02 | 9.2 | Sí |
+| Universidad Panamericana | Hospital Jardines de Guadalupe | 4.62 | 6.7 | No: Real San José (4.15 km) |
+| Bosque Los Colomos | CID - Sucursal San Francisco de Asis | 1.68 | 2.4 | Sí |
+| Glorieta Minerva | Hospital Vallarta | 1.23 | 1.5 | Sí |
+| Basílica de Zapopan | IMSS Clínica Número 53 | 0.73 | 0.9 | No: Hospital General de Zapopan (Civil) (Hospitalito) (0.72 km) |
+| Universidad Autónoma de Guadalajara | Centro Medico Puerta de Hierro | 2.77 | 3.7 | Sí |
+| Auditorio Telmex | Cruz Verde de Zapopan | 0.98 | 1.3 | Sí |
+| Valle Real | Hospital Real de San José | 5.09 | 6.0 | No: Centro de Salud Santa Margarita (3.98 km) |
+| Plaza Pabellón | Centro Medico Puerta de Hierro | 1.40 | 1.6 | Sí |
+| Ciudad Granja | Hospital Jardines de Guadalupe | 4.83 | 7.0 | No: Real San José (4.36 km) |
+| Puerta de Hierro | Centro Medico Puerta de Hierro | 3.25 | 4.1 | Sí |
+| Real Center | Centro de Salud Santa Margarita | 1.53 | 2.5 | Sí |
+| Rancho Contento | Hospital Real de San José | 9.23 | 10.2 | Sí |
+| Colinas de San Javier | Centro Medico Puerta de Hierro | 2.19 | 2.6 | Sí |
+| Plaza Bonita | Hospital Angeles del Carmen | 1.00 | 1.5 | Sí |
+| Parque Metropolitano de Guadalajara | Hospital Jardines de Guadalupe | 4.14 | 6.0 | Sí |
+| CUCBA (UdeG Las Agujas) | Cruz Verde Santa Lucía | 8.46 | 12.1 | Sí |
+
+![Rutas de ejemplo](../results/componente3/rutas_ejemplo.png)
+
+*Figura 8. Rutas calculadas por el servicio desde seis de las ubicaciones. Las líneas punteadas son las fronteras de las zonas de Voronoi.*
+
+### Evaluación: ¿el hospital de la zona es el más cercano por calle?
+
+El diagrama de Voronoi reparte el mapa según la distancia **en línea recta**, pero una ambulancia o un auto viaja **por las calles**, respetando sus sentidos. Por eso el hospital de la zona no siempre es el que queda más cerca en la práctica. Para medir qué tanto importa, elegimos al azar 500 vértices del grafo y, para cada uno, comparamos el hospital de su zona contra el hospital más cercano por calle. Para encontrar este último programamos una búsqueda de costo uniforme que parte de la ubicación y se detiene en cuanto llega al primer hospital: como UCS avanza siempre por el camino más corto, el primer hospital que encuentra es el más cercano.
+
+- En el **69%** de los casos el hospital de la zona fue también el más cercano por calle.
+- En el 31% restante, la ruta al hospital de la zona fue en promedio **816 m más larga** (24% más), con un máximo de 1.95 km.
+- Los desacuerdos no están repartidos por todo el mapa: 113 de los 155 se concentran en tres zonas grandes del poniente y el sur (Hospital Real de San José, Hospital Dr. Ángel Leaño y Hospital Jardines de Guadalupe), donde el Voronoi acertó solo en el 43% de los puntos. Ahí las calles son escasas y las avenidas grandes obligan a dar rodeos, así que un hospital "más cerca en línea recta" puede quedar más lejos por calle. En el resto del mapa acertó en el 86% de los casos.
+
+En los 20 ejemplos pasó lo mismo: 15 de 20 coincidieron. Por ejemplo, desde el Tec de Monterrey el Voronoi asigna el Hospital Real de San José (4.85 km por calle), pero el Centro de Salud Santa Margarita queda a 3.74 km por calle. En la Basílica de Zapopan, en cambio, la diferencia entre el IMSS Clínica 53 y el Hospital General de Zapopan es de apenas unos metros.
+
+### Limitaciones
+
+- **Línea recta contra calle.** Como se vio arriba, el Voronoi es una aproximación. Su ventaja es que responde en una fracción de milisegundo y que la partición se calcula una sola vez. Una alternativa exacta sería un **Voronoi sobre el grafo**: correr una sola búsqueda de costo uniforme desde todos los hospitales a la vez (hacia atrás, por el sentido de las calles) y etiquetar cada vértice con el hospital que llegue primero. En la interfaz mostramos este dato como información adicional.
+- **Efecto de borde.** Solo consideramos los hospitales dentro del área del mapa. Una persona cerca del borde oriente quizá tenga un hospital más cercano en Guadalajara, fuera del área.
+- **Calidad de los datos.** Dependemos de lo que está registrado en OpenStreetMap: algunos hospitales pueden faltar y la etiqueta no dice si un lugar atiende urgencias las 24 horas. Por eso tuvimos que definir un criterio a mano.
+- **Tiempo estimado.** El tiempo de llegada usa la velocidad de cada calle (el límite registrado o un valor típico según el tipo de calle). No considera tráfico, semáforos ni el hecho de que una ambulancia puede ir más rápido.
+
+### Conclusión del componente
+
+El servicio de emergencias une los tres componentes del proyecto: el árbol KD ubica a la persona y a cada hospital en el grafo, el diagrama de Voronoi decide el hospital en menos de un milisegundo y A\* traza la ruta más corta en unos cuantos milisegundos. Todo el proceso, desde que la persona marca su ubicación hasta tener la ruta, tarda menos de 10 ms. La evaluación nos mostró que la partición en línea recta acierta en siete de cada diez casos, y que cuando falla es sobre todo en las zonas grandes de la periferia, con pocas calles. Para un servicio real sería recomendable hacer la partición sobre la red de calles, y usar el Voronoi como una primera aproximación rápida.
+
+Las pruebas de este componente se hicieron en una laptop con procesador Intel Core Ultra 7 155H, 16 GB de RAM y Python 3.13.
 
 ---
 
@@ -353,20 +471,24 @@ Elegir un algoritmo de búsqueda es un equilibrio entre la calidad de la ruta y 
 
 ### Daniel Hernández
 
-Lo que más me gustó de esta primera parte fue ver una estructura de datos que habíamos estudiado en clase funcionando sobre un mapa real. Una cosa es leer que un árbol KD busca en tiempo logarítmico y otra es ver que, de 18 mil vértices, solo revisa 32 para encontrar el correcto. Eso me hizo entender mucho mejor por qué la complejidad importa más que optimizar detalles del código. La versión con NumPy fue el mejor ejemplo: hace los cálculos en C y aun así perdió contra un árbol escrito en Python, simplemente porque hace muchísimo más trabajo.
+El proyecto muestra que una plataforma de rutas se sostiene en decisiones de representación que se toman antes de programar cualquier búsqueda, y la primera fase fue precisamente eso: convertir el mapa de OpenStreetMap en un grafo dirigido confiable y en un sistema de coordenadas donde las distancias fueran reales. Proyectar a UTM zona 13N permitió medir en metros con una distorsión menor al 0.1%, y conservar solo la componente fuertemente conexa más grande (18,002 vértices, tras quitar 507) garantizó que cualquier par de puntos tuviera ruta. Ambas decisiones las aprovecharon directamente las fases siguientes: las 15 parejas del Componente 2 no tuvieron que descartarse y el servicio de emergencias siempre encuentra camino al hospital.
 
-También aprendí que trabajar con datos reales tiene sus propios problemas, que no aparecen en los ejercicios. Tuve que entender por qué no se puede calcular distancias directamente con latitud y longitud, investigar qué es una proyección UTM y darme cuenta de que el grafo tenía calles sin salida en las orillas que iban a causar problemas en las siguientes fases. Hubo otros problemas más prácticos: el servidor de OpenStreetMap estaba saturado y tuve que buscar servidores alternativos, y la ruta de la carpeta del proyecto era tan larga que Windows no dejaba instalar las librerías. Nada de eso tiene que ver con algoritmos, pero es parte de hacer que un proyecto funcione de verdad.
+El experimento del árbol KD confirma que la complejidad del algoritmo pesa más que la eficiencia de la implementación. Con 15 niveles y revisando en promedio 32 de 18,002 vértices, el árbol propio respondió en 31.5 µs contra 7,227 µs de la búsqueda exhaustiva: 229 veces más rápido, entre 86 y 521 veces según la coordenada, y con el mismo vértice en los 20 casos. La búsqueda exhaustiva con NumPy, a pesar de ejecutarse en C, tardó 325 µs, diez veces más que el árbol escrito en Python, porque sigue revisando todos los puntos. El costo de construcción (unos 0.2 s) se recupera después de unas 30 consultas, y la aplicación hace muchas más. El caso del Estadio Akron (708 m a su vértice, 88 µs) mostró además el límite del método: cuando el vértice más cercano está lejos, el árbol descarta menos ramas, aunque sigue siendo 86 veces más rápido.
 
-Por último, como mi fase era la base para mis compañeros, puse mucho cuidado en dejar todo probado y documentado, para que Carlos y Max pudieran usarlo sin tener que entender cada detalle de cómo está hecho.
+Esa base se reutiliza en todo el sistema. El planeador del Componente 2 usa el árbol para convertir cada clic en un vértice, y el Componente 3 lo usa dos veces: para ubicar a los 20 hospitales en el grafo y para ubicar a la persona que pide ayuda. El caso del Akron se repitió con el Hospital Dr. Ángel Leaño, a 226 m de su vértice por estar dentro de un campus. Como el árbol crece de forma logarítmica, la plataforma podría escalar a un mapa con un millón de vértices con solo unos cinco niveles más, mientras que la búsqueda exhaustiva tardaría casi medio segundo por consulta.
 
 ### Carlos
 
-Lo que más me sorprendió de esta parte fue la diferencia entre lo que dice la teoría y lo que pasa en un mapa real. En clase BFS e IDDFS parecen buenas opciones porque encuentran "el camino más corto", pero en un mapa de calles eso significa el camino con menos cruces, que puede ser el doble de largo en kilómetros. Ver las rutas dibujadas sobre el mapa, con DFS dando vueltas por toda la ciudad para recorrer 300 km en un área de 16 km, hizo muy claro por qué importa qué es lo que cada algoritmo está optimizando.
+La comparación de los siete algoritmos deja claro que, en un mapa real, lo importante es qué optimiza cada búsqueda y no solo qué tan rápido termina. De las 105 corridas, solo UCS, la búsqueda bidireccional y A\* encontraron siempre la ruta más corta, y coincidieron entre sí y con NetworkX en las 15 parejas. BFS e IDDFS minimizan el número de tramos de calle y no los metros, por eso dieron rutas hasta 92% más largas; primero el mejor fue el más rápido (menos de 0.25 ms) pero con rutas hasta 39% más largas; y DFS produjo rutas de 3 a 587 veces la óptima. IDDFS fue además el más lento, con 9.6 millones de vértices expandidos y 3.4 s en la pareja más lejana, porque repite todo el trabajo anterior en cada iteración.
 
-También aprendí que los detalles de implementación cambian mucho los resultados. El grafo es dirigido, así que la búsqueda bidireccional tuvo que retroceder por las calles que llegan a cada vértice y no por las que salen, y la condición para detenerse no es simplemente "cuando las dos búsquedas se tocan", sino cuando ya no puede existir una unión mejor. Con IDDFS me di cuenta de que la versión de libro no termina nunca en un mapa con tantos ciclos, y tuve que agregar una memoria de profundidad para que fuera utilizable. Escribir pruebas que compararan mis resultados contra NetworkX me dio la confianza de que los algoritmos óptimos realmente lo eran.
+Entre los algoritmos óptimos, A\* fue en promedio 4.5 veces más rápido que UCS (hasta 15.7 veces) y expandió 5.3 veces menos vértices, y en las parejas de más de 5 km promedió 5.9 ms contra 16.6 ms de la bidireccional y 20.8 ms de UCS. Su ventaja crece con la distancia porque la heurística de haversine dirige la búsqueda hacia el destino. Por eso es el algoritmo por defecto. Los resultados también dependieron de detalles de implementación propios del grafo: la búsqueda bidireccional retrocede por las calles que llegan a cada vértice y se detiene cuando ya no puede existir una unión mejor; IDDFS necesitó recordar la menor profundidad alcanzada en cada vértice para terminar en un mapa lleno de ciclos; y A\* puede buscar por tiempo dividiendo la heurística entre la velocidad máxima, para que siga siendo admisible.
 
-Por último, me gustó que la decisión final saliera de los datos y no de una suposición. Esperábamos que A\* ganara, pero fue interesante medir cuánto: más de cuatro veces más rápido que UCS dando exactamente la misma ruta, y con una ventaja que crece con la distancia.
+La elección de A\* se apoya en las otras dos fases y se valida en la tercera. Recibe sus vértices del árbol KD del Componente 1 y usa la misma distancia haversine con la que se clasificaron las parejas. En el servicio de emergencias traza cada ruta en 1.7 ms en promedio, lo que permite que todo el proceso, del clic a la ruta dibujada, tarde menos de 10 ms. La interfaz muestra la diferencia de forma visual: con los vértices explorados activados, UCS se expande como un círculo alrededor del origen y A\* como una elipse orientada al destino.
 
 ### Max
 
-> _Pendiente._
+El servicio de emergencias integra los tres componentes en una sola consulta: el árbol KD ubica a la persona y a cada hospital en el grafo, la partición de Voronoi decide el hospital en 0.26 ms y A\* traza la ruta en 1.7 ms en promedio, de modo que todo el proceso tarda menos de 10 ms. Para llegar ahí, la consulta a OpenStreetMap regresó 40 registros, que tras filtrar los lugares sin servicio de urgencias, los duplicados y los registros sin nombre quedaron en 20 hospitales y unidades públicas. Incluir los Centros de Salud, la Cruz Verde, el IMSS y el ISSSTE fue necesario para que el norte y el poniente del mapa tuvieran cobertura.
+
+La partición, calculada en UTM y recortada al contorno del grafo en unos 0.1 s, refleja la distribución real de los servicios de salud: zonas de 0.72 km² en el centro urbano de Zapopan contra zonas de 40 a 51 km² en la periferia. La evaluación sobre 500 puntos al azar mide el alcance de la aproximación. El hospital de la zona fue también el más cercano por calle en el 69% de los casos, y cuando no lo fue, la ruta resultó en promedio 816 m (24%) más larga. Los desacuerdos se concentran en tres zonas grandes de la periferia, donde el acierto baja al 43%, contra 86% en el resto del mapa. La causa es la misma que se observó en el Componente 2: la línea recta subestima la distancia real cuando las calles son escasas y los sentidos de circulación obligan a rodear, igual que en la pareja 4, con 350 m en línea recta y 1,270 m por calle.
+
+El proyecto completo muestra un patrón común a las tres fases: una estructura que reduce el espacio de búsqueda (el árbol KD, la heurística de A\*, la partición de Voronoi) cambia el tiempo de respuesta en órdenes de magnitud, siempre que sus supuestos se cumplan. El Voronoi es la estructura cuyo supuesto, la distancia en línea recta, más se aleja de la realidad del mapa. La mejora natural sería un Voronoi sobre la red de calles, con una sola búsqueda de costo uniforme desde todos los hospitales a la vez, que daría el hospital correcto por calle con un costo de cálculo que se paga una sola vez. La interfaz gráfica reúne estos resultados para el usuario: permite elegir origen y destino, comparar los siete algoritmos, ver la exploración de cada búsqueda y consultar el hospital y la ruta de cualquier punto del mapa.

@@ -59,4 +59,4 @@ Las versiones exactas están fijadas en `requirements.txt`.
 - No medir la carga del grafo dentro del tiempo de un algoritmo.
 - Para operaciones muy rápidas (búsquedas en el árbol KD), repetir N veces y reportar el promedio (o usar `timeit`).
 - Reportar en una unidad legible (ms o µs) y siempre indicar la unidad en tablas y gráficas.
-- Correr los benchmarks en la misma computadora y anotar sus especificaciones en el reporte.
+- No mencionar en el reporte la computadora en la que se corrieron los benchmarks.

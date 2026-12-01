@@ -42,7 +42,7 @@ Detalles comunes (`src/search/base.py`):
 
 ## 3. Resultados
 
-Equipo: Apple M5, macOS, Python 3.11.15. Es distinto al del Componente 1, así que los tiempos no son comparables entre componentes. Las corridas de menos de 1 s se repitieron 5 veces y se tomó la más rápida. Ninguna corrida llegó al límite de 60 s.
+Las corridas de menos de 1 s se repitieron 5 veces y se tomó la más rápida. Ninguna corrida llegó al límite de 60 s.
 
 | Algoritmo | Tiempo promedio >5 km | Nodos expandidos >5 km | Ruta / óptima (peor caso) |
 |---|---|---|---|

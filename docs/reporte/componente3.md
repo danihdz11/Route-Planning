@@ -27,8 +27,6 @@ Casos borde: punto a ≤500 m fuera del mapa → hospital más cercano en línea
 
 ## 3. Resultados
 
-Equipo: Intel Core Ultra 7 155H, 16 GB, Windows 11, Python 3.13.
-
 - 40 registros de OSM → 20 hospitales/centros de salud. Distancia a su nodo: mediana ~55 m; máximo 226 m (Hospital Dr. Ángel Leaño, dentro del campus UAG).
 - Construcción del Voronoi: ~0.1 s. Búsqueda de la celda: 0.26 ms en promedio. A* al hospital: 1.7 ms en promedio (máx. ~6 ms).
 - Celdas de 0.72 km² (IMSS 53, zona centro) a 51 km² (Hospital Real de San José, poniente).

@@ -80,7 +80,7 @@ Elegimos 20 lugares conocidos repartidos por toda la zona: universidades, plazas
 - con una búsqueda exhaustiva optimizada con NumPy, que hace todos los cálculos de golpe pero sigue revisando todos los vértices;
 - con el árbol KD de SciPy, como referencia.
 
-Como cada búsqueda en el árbol dura microsegundos, medir una sola vez no es confiable: cualquier cosa que haga la computadora en ese momento altera el resultado. Por eso repetimos cada búsqueda cientos de veces y sacamos el promedio. Además hicimos cinco rondas de esas mediciones y nos quedamos con la más rápida, para que el ruido del sistema operativo no se mezclara con el tiempo del algoritmo. Todas las pruebas se hicieron en la misma computadora: una laptop con procesador Intel Core i5-1135G7 y 8 GB de RAM.
+Como cada búsqueda en el árbol dura microsegundos, medir una sola vez no es confiable: cualquier cosa que haga la computadora en ese momento altera el resultado. Por eso repetimos cada búsqueda cientos de veces y sacamos el promedio. Además hicimos cinco rondas de esas mediciones y nos quedamos con la más rápida, para que el ruido del sistema operativo no se mezclara con el tiempo del algoritmo.
 
 ### Resultados por coordenada
 
@@ -197,8 +197,6 @@ Algo que se nota desde aquí: la distancia por calle puede ser mucho mayor que l
 ### Experimento
 
 Corrimos los siete algoritmos sobre las 15 parejas: 105 corridas en total. Para cada una registramos el tiempo, la longitud de la ruta, el número de vértices de la ruta y cuántos vértices expandió el algoritmo. Pusimos un límite de 60 segundos por corrida, pensando en que IDDFS o DFS podrían no terminar en las distancias largas; al final ninguna corrida llegó a ese límite. Como muchas búsquedas duran menos de un milisegundo, las que tardaron menos de un segundo se repitieron cinco veces y nos quedamos con la más rápida, igual que en el componente anterior.
-
-Estas pruebas se hicieron en una computadora distinta a la del Componente 1: una laptop con procesador Apple M5 y Python 3.11. Por eso los tiempos de las dos secciones no se deben comparar entre sí.
 
 ### Resultados por categoría
 
@@ -462,8 +460,6 @@ En los 20 ejemplos pasó lo mismo: 15 de 20 coincidieron. Por ejemplo, desde el 
 ### Conclusión del componente
 
 El servicio de emergencias une los tres componentes del proyecto: el árbol KD ubica a la persona y a cada hospital en el grafo, el diagrama de Voronoi decide el hospital en menos de un milisegundo y A\* traza la ruta más corta en unos cuantos milisegundos. Todo el proceso, desde que la persona marca su ubicación hasta tener la ruta, tarda menos de 10 ms. La evaluación nos mostró que la partición en línea recta acierta en siete de cada diez casos, y que cuando falla es sobre todo en las zonas grandes de la periferia, con pocas calles. Para un servicio real sería recomendable hacer la partición sobre la red de calles, y usar el Voronoi como una primera aproximación rápida.
-
-Las pruebas de este componente se hicieron en una laptop con procesador Intel Core Ultra 7 155H, 16 GB de RAM y Python 3.13.
 
 ---
 

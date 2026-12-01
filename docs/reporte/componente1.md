@@ -44,7 +44,7 @@ Como referencia también se midió `scipy.spatial.KDTree`, que está implementad
 
 ## 4. Resultados
 
-Equipo: Intel Core i5-1135G7 (2.4 GHz), 8 GB de RAM, Windows 11, Python 3.11. Para cada coordenada y método se hicieron 5 rondas de muchas repeticiones y se tomó la ronda más rápida, para quitar el ruido del sistema operativo.
+Para cada coordenada y método se hicieron 5 rondas de muchas repeticiones y se tomó la ronda más rápida, para quitar el ruido del sistema operativo.
 
 ### Tiempo de construcción del árbol
 

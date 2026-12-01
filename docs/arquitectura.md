@@ -180,22 +180,33 @@ coords, eta_s = planner.path_coords(r.path), planner.travel_time(r.path)
 r = planner.route(a, b, algorithm="ucs", record=True)          # r.explored_order para animar
 ```
 
-### Fase 3 (Max)
+### Fase 3 (Max) — implementada
 
 ```python
 # src/emergency/hospitals.py
-def load_hospitals(G, finder) -> gpd.GeoDataFrame:
-    """Columnas: name, lat, lon, x, y, node_id, geometry."""
+def load_hospitals(G, finder, refresh: bool = False) -> gpd.GeoDataFrame:
+    """Columnas: hospital_id, name, tipo, lat, lon, x, y, node_id, node_dist_m, osm_id, geometry
+    (punto en el CRS proyectado). Lee data/hospitales.geojson; refresh=True vuelve a descargar de OSM."""
 
 # src/emergency/voronoi.py
+def graph_boundary(finder) -> Polygon:                     # casco convexo de los nodos (UTM)
 def build_voronoi(hospitals_proj: gpd.GeoDataFrame, boundary) -> gpd.GeoDataFrame:
-    """Columnas: hospital_id, name, geometry (polígono recortado)."""
+    """Columnas: hospital_id, name, area_km2, geometry (polígono recortado)."""
+def load_voronoi(hospitals_proj, finder, refresh: bool = False) -> gpd.GeoDataFrame:
+    """Lee data/voronoi.geojson o lo construye."""
 
 # src/emergency/service.py
 class EmergencyService:
     def __init__(self, G, finder, planner, hospitals, voronoi): ...
-    def nearest_hospital_route(self, lat: float, lon: float) -> dict:
-        """Regresa {'hospital': ..., 'result': SearchResult, 'coords': [...], 'eta_s': float}."""
+    def locate(self, lat, lon) -> dict:
+        """Solo la celda: {'hospital_id', 'x', 'y', 'inside_map', 'lookup_s'}. OutsideMapError si está lejos del mapa."""
+    def nearest_hospital_route(self, lat, lon, algorithm=None, **kwargs) -> dict:
+        """{'hospital': dict, 'result': SearchResult, 'coords': [(lat, lon)], 'distance_m', 'eta_s',
+        'origin_node', 'origin_snap_m', 'inside_map', 'fallback', 'lookup_s'}."""
+    def nearest_by_network(self, lat, lon, weight='length') -> dict:
+        """Hospital más cercano por calle (UCS propia multi-meta): {'hospital_id', 'cost', 'nodes_expanded'}."""
+
+# src/ui/app.py  ->  streamlit run src/ui/app.py
 ```
 
 ## Notas técnicas generales

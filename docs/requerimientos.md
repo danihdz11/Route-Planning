@@ -20,13 +20,13 @@ Este documento resume **todo lo que pide el profesor**. Úsenlo como checklist a
 
 ## Componente 1 — Búsqueda optimizada de vértices (árbol KD)
 
-- [ ] Investigar y documentar cómo transformar latitud/longitud a las coordenadas planas del grafo (proyección, por ejemplo UTM con `ox.projection.project_graph` y `pyproj`).
-- [ ] Construir un **árbol KD** con los vértices del grafo (en coordenadas proyectadas).
-- [ ] **Reportar el tiempo de construcción** del árbol.
-- [ ] Seleccionar **20 coordenadas (lat, lon)** de lugares reales dentro del mapa.
-- [ ] Para cada coordenada, encontrar el vértice más cercano con el árbol KD y **reportar el tiempo** de cada búsqueda.
-- [ ] Repetir con las mismas 20 coordenadas usando **búsqueda exhaustiva** (fuerza bruta) y reportar tiempos.
-- [ ] Comparar ambos métodos y responder: **¿hay una diferencia importante en los tiempos?** Verificar que ambos métodos devuelvan el mismo nodo.
+- [x] Investigar y documentar cómo transformar latitud/longitud a las coordenadas planas del grafo (proyección, por ejemplo UTM con `ox.projection.project_graph` y `pyproj`).
+- [x] Construir un **árbol KD** con los vértices del grafo (en coordenadas proyectadas).
+- [x] **Reportar el tiempo de construcción** del árbol.
+- [x] Seleccionar **20 coordenadas (lat, lon)** de lugares reales dentro del mapa.
+- [x] Para cada coordenada, encontrar el vértice más cercano con el árbol KD y **reportar el tiempo** de cada búsqueda.
+- [x] Repetir con las mismas 20 coordenadas usando **búsqueda exhaustiva** (fuerza bruta) y reportar tiempos.
+- [x] Comparar ambos métodos y responder: **¿hay una diferencia importante en los tiempos?** Verificar que ambos métodos devuelvan el mismo nodo.
 
 ## Componente 2 — Planeador de rutas
 
@@ -46,10 +46,10 @@ Este documento resume **todo lo que pide el profesor**. Úsenlo como checklist a
 
 ## Componente 3 — Servicio de emergencias
 
-- [ ] Localizar en el mapa distintos **hospitales y centros de salud**.
-- [ ] Determinar un **vértice del grafo cercano a cada hospital** (usando el árbol KD del Componente 1).
-- [ ] Generar una **partición de Voronoi** del mapa que muestre las áreas de influencia de cada hospital.
-- [ ] Implementar una aplicación que reciba una **localización** y, usando la partición de Voronoi, determine el **hospital correspondiente** y la **ruta** hacia él (usando el planeador del Componente 2).
+- [x] Localizar en el mapa distintos **hospitales y centros de salud**.
+- [x] Determinar un **vértice del grafo cercano a cada hospital** (usando el árbol KD del Componente 1).
+- [x] Generar una **partición de Voronoi** del mapa que muestre las áreas de influencia de cada hospital.
+- [x] Implementar una aplicación que reciba una **localización** y, usando la partición de Voronoi, determine el **hospital correspondiente** y la **ruta** hacia él (usando el planeador del Componente 2).
 
 ## Video
 
@@ -58,8 +58,8 @@ Este documento resume **todo lo que pide el profesor**. Úsenlo como checklist a
 
 ## Puntos extra para el examen (hasta 5)
 
-- [ ] Interfaz de usuario que permita **seleccionar orígenes y destinos**.
-- [ ] Para los 5 puntos: mostrar las **particiones de Voronoi** del servicio de emergencias y que la interfaz **realmente impresione** (mapa interactivo, animaciones, comparación de algoritmos, etc.).
+- [x] Interfaz de usuario que permita **seleccionar orígenes y destinos**.
+- [x] Para los 5 puntos: mostrar las **particiones de Voronoi** del servicio de emergencias y que la interfaz **realmente impresione** (mapa interactivo, animaciones, comparación de algoritmos, etc.).
 
 ---
 

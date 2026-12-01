@@ -17,3 +17,8 @@ GRAPH_PROJ_PATH = DATA_DIR / "graph_proj.graphml"
 
 COORDS_C1_PATH = DATA_DIR / "coordenadas_componente1.csv"
 RESULTS_C1_DIR = RESULTS_DIR / "componente1"
+
+# Componente 3 (servicio de emergencias)
+HOSPITALS_PATH = DATA_DIR / "hospitales.geojson"
+VORONOI_PATH = DATA_DIR / "voronoi.geojson"
+RESULTS_C3_DIR = RESULTS_DIR / "componente3"

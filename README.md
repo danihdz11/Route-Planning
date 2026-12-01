@@ -9,7 +9,7 @@ Plataforma en **Python** que, a partir de datos reales de OpenStreetMap (vía OS
 
 ## Instalación
 
-Se requiere **Python 3.11**. El entorno virtual se crea **fuera de la carpeta del repo**: dentro de OneDrive la ruta es tan larga que Windows no deja instalar paquetes (límite de 260 caracteres) y además OneDrive intentaría sincronizar miles de archivos.
+Se requiere **Python 3.11** (también probado con 3.13). El entorno virtual se crea **fuera de la carpeta del repo**: dentro de OneDrive la ruta es tan larga que Windows no deja instalar paquetes (límite de 260 caracteres) y además OneDrive intentaría sincronizar miles de archivos.
 
 ```powershell
 py -3.11 -m venv "$env:USERPROFILE\.venvs\route-planning"
@@ -39,6 +39,12 @@ python -m experiments.componente1_benchmark
 # Componente 2: 7 algoritmos × 15 parejas = 105 corridas (resultados en results/componente2/)
 python -m experiments.componente2_benchmark            # --nuevas para volver a sortear las parejas
 
+# Componente 3: hospitales, Voronoi y servicio de emergencias (resultados en results/componente3/)
+python -m experiments.componente3_demo                 # --descargar para volver a bajar los hospitales de OSM
+
+# Interfaz gráfica (se abre en el navegador, http://localhost:8501)
+streamlit run src/ui/app.py
+
 # Pruebas
 python -m pytest
 ```
@@ -60,7 +66,22 @@ r = planner.route((20.6769, -103.4320), (20.7213, -103.3923))   # (lat, lon) o I
 print(r.cost, r.nodes_expanded, r.elapsed)                      # metros, nodos, segundos
 coords = planner.path_coords(r.path)                            # [(lat, lon), ...] para dibujar
 planner.route(r.path[0], r.path[-1], algorithm="bidirectional") # cualquiera de los 7 algoritmos
+
+from src.emergency import EmergencyService, load_hospitals, load_voronoi
+hospitals = load_hospitals(G, finder)              # data/hospitales.geojson
+voronoi = load_voronoi(hospitals, finder)          # data/voronoi.geojson
+service = EmergencyService(G, finder, planner, hospitals, voronoi)
+e = service.nearest_hospital_route(20.7337, -103.4541)
+print(e["hospital"]["name"], e["distance_m"], e["eta_s"])        # hospital, metros, segundos
 ```
+
+## Interfaz gráfica
+
+`streamlit run src/ui/app.py` abre la aplicación con tres modos:
+
+- **Planeador:** origen y destino con clic en el mapa, lista de lugares o búsqueda de dirección; selector de algoritmo y de distancia/tiempo; vértices explorados (con animación) y comparación de los 7 algoritmos.
+- **Emergencias:** regiones de Voronoi; clic en el mapa → región resaltada, hospital, ruta y tiempo de llegada.
+- **Resultados:** gráficas y tablas de los tres componentes.
 
 ## Equipo y orden de trabajo
 
@@ -80,7 +101,8 @@ planner.route(r.path[0], r.path[-1], algorithm="bidirectional") # cualquiera de 
 - [arquitectura.md](docs/arquitectura.md): estructura de carpetas, módulos y las interfaces (funciones/clases) que cada fase le entrega a la siguiente.
 - [entorno_y_convenciones.md](docs/entorno_y_convenciones.md): instalación, dependencias, flujo de Git y estilo de código.
 - [decisiones_tecnicas.md](docs/decisiones_tecnicas.md): registro de decisiones (ciudad elegida, métrica de distancia, algoritmo por defecto, etc.).
-- [reporte/](docs/reporte/): notas técnicas por componente ([Componente 1](docs/reporte/componente1.md), [Componente 2](docs/reporte/componente2.md)).
+- [reporte/](docs/reporte/): notas técnicas por componente ([Componente 1](docs/reporte/componente1.md), [Componente 2](docs/reporte/componente2.md), [Componente 3](docs/reporte/componente3.md)).
+- [guion_video.md](docs/guion_video.md): guion del video de demostración.
 
 ## Reporte de entrega
 

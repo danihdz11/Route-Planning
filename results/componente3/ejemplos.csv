@@ -1,0 +1,21 @@
+lugar,lat,lon,hospital,hospital_id,distancia_ruta_m,eta_min,nodos_ruta,nodos_expandidos,tiempo_celda_ms,tiempo_astar_ms,hospital_por_calle,distancia_por_calle_m,coincide
+Tec de Monterrey campus Guadalajara,20.7337,-103.4541,Hospital Real de San José,11,4854.3218,5.7358,35,659,0.8378,4.1714,Centro de Salud Santa Margarita,3742.7332,False
+Plaza Galerías Guadalajara,20.6769,-103.4320,Hospital Jardines de Guadalupe,10,2346.8924,3.4434,29,162,0.2325,1.0001,Hospital Jardines de Guadalupe,2346.8924,True
+Andares,20.7025,-103.4158,Centro Medico Puerta de Hierro,1,1527.1525,1.8819,20,36,0.3441,0.3389,Centro Medico Puerta de Hierro,1527.1525,True
+Estadio Akron,20.6818,-103.4627,Hospital Jardines de Guadalupe,10,6018.7359,9.1891,73,378,0.2320,2.7246,Hospital Jardines de Guadalupe,6018.7359,True
+Universidad Panamericana,20.6806,-103.4426,Hospital Jardines de Guadalupe,10,4621.3430,6.6923,59,639,0.3565,5.2164,Real San José,4154.0370,False
+Bosque Los Colomos,20.7060,-103.3906,CID - Sucursal San Francisco de Asis,0,1677.8060,2.4320,25,87,0.2147,1.0934,CID - Sucursal San Francisco de Asis,1677.8060,True
+Glorieta Minerva,20.6744,-103.3874,Hospital Vallarta,16,1227.3269,1.5221,16,68,0.2469,0.5812,Hospital Vallarta,1227.3269,True
+Basílica de Zapopan,20.7213,-103.3923,IMSS Clínica Número 53,17,731.1073,0.9268,9,22,0.2051,0.1655,Hospital General de Zapopan (Civil) (Hospitalito),715.6749,False
+Universidad Autónoma de Guadalajara,20.6954,-103.4192,Centro Medico Puerta de Hierro,1,2769.7472,3.6702,32,92,0.1627,0.4672,Centro Medico Puerta de Hierro,2769.7472,True
+Auditorio Telmex,20.7333,-103.3814,Cruz Verde de Zapopan,6,975.1494,1.3080,11,55,0.1502,0.3097,Cruz Verde de Zapopan,975.1494,True
+Valle Real,20.7241,-103.4500,Hospital Real de San José,11,5087.0199,5.9691,38,798,0.1420,4.2825,Centro de Salud Santa Margarita,3975.4313,False
+Plaza Pabellón,20.7090,-103.4057,Centro Medico Puerta de Hierro,1,1403.8372,1.6366,21,48,0.1951,0.2645,Centro Medico Puerta de Hierro,1403.8372,True
+Ciudad Granja,20.6794,-103.4482,Hospital Jardines de Guadalupe,10,4831.9906,6.9963,67,790,0.3066,5.9265,Real San José,4364.6845,False
+Puerta de Hierro,20.7177,-103.4192,Centro Medico Puerta de Hierro,1,3252.6715,4.1091,20,56,0.2189,0.2968,Centro Medico Puerta de Hierro,3252.6715,True
+Real Center,20.7321,-103.4295,Centro de Salud Santa Margarita,2,1528.8830,2.5397,20,54,0.1448,0.3191,Centro de Salud Santa Margarita,1528.8830,True
+Rancho Contento,20.7130,-103.4796,Hospital Real de San José,11,9232.6283,10.1935,62,867,0.1526,4.3741,Hospital Real de San José,9232.6283,True
+Colinas de San Javier,20.7031,-103.4022,Centro Medico Puerta de Hierro,1,2187.5814,2.5600,31,104,0.4128,0.8847,Centro Medico Puerta de Hierro,2187.5814,True
+Plaza Bonita,20.6790,-103.4027,Hospital Angeles del Carmen,7,999.5879,1.4865,13,30,0.2497,0.2496,Hospital Angeles del Carmen,999.5879,True
+Parque Metropolitano de Guadalajara,20.6722,-103.4404,Hospital Jardines de Guadalupe,10,4142.9873,6.0432,50,155,0.1832,1.0065,Hospital Jardines de Guadalupe,4142.9873,True
+CUCBA (UdeG Las Agujas),20.7442,-103.5132,Cruz Verde Santa Lucía,5,8456.0491,12.1467,56,165,0.1700,1.0851,Cruz Verde Santa Lucía,8456.0491,True

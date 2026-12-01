@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_ed8e0d88a81dc2523e5da372dea86614 {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_ed8e0d88a81dc2523e5da372dea86614" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_ed8e0d88a81dc2523e5da372dea86614 = L.map(
+                "map_ed8e0d88a81dc2523e5da372dea86614",
+                {
+                    center: [20.7337478, -103.454085],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 12,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_ba8ca1a9c59992061b115dbfbbfe5e3d = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_ba8ca1a9c59992061b115dbfbbfe5e3d.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var feature_group_451c99e193178882e35c3cb5aa3a94bb = L.featureGroup(
+                {
+}
+            );
+        
+    
+        function geo_json_d9831cf4d9f9ea87a88b017f0090afcf_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#1f77b4", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_d9831cf4d9f9ea87a88b017f0090afcf_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_d9831cf4d9f9ea87a88b017f0090afcf = L.geoJson(null, {
+                onEachFeature: geo_json_d9831cf4d9f9ea87a88b017f0090afcf_onEachFeature,
+            
+                style: geo_json_d9831cf4d9f9ea87a88b017f0090afcf_styler,
+            ...{
+}
+        });
+
+        function geo_json_d9831cf4d9f9ea87a88b017f0090afcf_add (data) {
+            geo_json_d9831cf4d9f9ea87a88b017f0090afcf
+                .addData(data);
+        }
+            geo_json_d9831cf4d9f9ea87a88b017f0090afcf_add({"features": [{"geometry": {"coordinates": [[[-103.38373715548126, 20.69927102025061], [-103.39422436120535, 20.703680472376057], [-103.37717206275266, 20.720438010710076], [-103.37718319788435, 20.69939288937122], [-103.38373715548126, 20.69927102025061]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_d9831cf4d9f9ea87a88b017f0090afcf.bindTooltip(
+                `<div>
+                     CID - Sucursal San Francisco de Asis (2.24 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_d9831cf4d9f9ea87a88b017f0090afcf.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_7834dcd0592b8f7639f7ddf277814cd1_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#aec7e8", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_7834dcd0592b8f7639f7ddf277814cd1_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_7834dcd0592b8f7639f7ddf277814cd1 = L.geoJson(null, {
+                onEachFeature: geo_json_7834dcd0592b8f7639f7ddf277814cd1_onEachFeature,
+            
+                style: geo_json_7834dcd0592b8f7639f7ddf277814cd1_styler,
+            ...{
+}
+        });
+
+        function geo_json_7834dcd0592b8f7639f7ddf277814cd1_add (data) {
+            geo_json_7834dcd0592b8f7639f7ddf277814cd1
+                .addData(data);
+        }
+            geo_json_7834dcd0592b8f7639f7ddf277814cd1_add({"features": [{"geometry": {"coordinates": [[[-103.41532084488746, 20.72194878285245], [-103.41444953255578, 20.722207373787448], [-103.39897422542, 20.709120442030425], [-103.39681133744172, 20.7038546656999], [-103.40449431999014, 20.69569780289422], [-103.41534403559439, 20.690194628897494], [-103.42998984796698, 20.688329628671767], [-103.4463012855852, 20.69017203443688], [-103.41532084488746, 20.72194878285245]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_7834dcd0592b8f7639f7ddf277814cd1.bindTooltip(
+                `<div>
+                     Centro Medico Puerta de Hierro (10.08 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_7834dcd0592b8f7639f7ddf277814cd1.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_01d08f8b2ed1949db6fd556628a8d9ed_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#ff7f0e", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_01d08f8b2ed1949db6fd556628a8d9ed_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_01d08f8b2ed1949db6fd556628a8d9ed = L.geoJson(null, {
+                onEachFeature: geo_json_01d08f8b2ed1949db6fd556628a8d9ed_onEachFeature,
+            
+                style: geo_json_01d08f8b2ed1949db6fd556628a8d9ed_styler,
+            ...{
+}
+        });
+
+        function geo_json_01d08f8b2ed1949db6fd556628a8d9ed_add (data) {
+            geo_json_01d08f8b2ed1949db6fd556628a8d9ed
+                .addData(data);
+        }
+            geo_json_01d08f8b2ed1949db6fd556628a8d9ed_add({"features": [{"geometry": {"coordinates": [[[-103.45817963401974, 20.75973223803911], [-103.41577525481539, 20.745244290957228], [-103.4118047567883, 20.727667476598082], [-103.41444953255578, 20.722207373787448], [-103.41532084488746, 20.72194878285245], [-103.47103578686632, 20.75055363069997], [-103.45817963401974, 20.75973223803911]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_01d08f8b2ed1949db6fd556628a8d9ed.bindTooltip(
+                `<div>
+                     Centro de Salud Santa Margarita (11.23 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_01d08f8b2ed1949db6fd556628a8d9ed.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_7331765c14b4de254a31d2df2d16eeb4_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#ffbb78", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_7331765c14b4de254a31d2df2d16eeb4_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_7331765c14b4de254a31d2df2d16eeb4 = L.geoJson(null, {
+                onEachFeature: geo_json_7331765c14b4de254a31d2df2d16eeb4_onEachFeature,
+            
+                style: geo_json_7331765c14b4de254a31d2df2d16eeb4_styler,
+            ...{
+}
+        });
+
+        function geo_json_7331765c14b4de254a31d2df2d16eeb4_add (data) {
+            geo_json_7331765c14b4de254a31d2df2d16eeb4
+                .addData(data);
+        }
+            geo_json_7331765c14b4de254a31d2df2d16eeb4_add({"features": [{"geometry": {"coordinates": [[[-103.45817963401974, 20.75973223803911], [-103.47103578686632, 20.75055363069997], [-103.48585600986446, 20.74270341480846], [-103.48580017928637, 20.805650304604708], [-103.4690083, 20.805692399999998], [-103.4519221, 20.8056921], [-103.42595339105377, 20.8040238132514], [-103.45817963401974, 20.75973223803911]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_7331765c14b4de254a31d2df2d16eeb4.bindTooltip(
+                `<div>
+                     Centro de Salud Tesistán (26.15 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_7331765c14b4de254a31d2df2d16eeb4.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_ff392f46eaed3d7a634186aaa43342f7_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#2ca02c", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_ff392f46eaed3d7a634186aaa43342f7_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_ff392f46eaed3d7a634186aaa43342f7 = L.geoJson(null, {
+                onEachFeature: geo_json_ff392f46eaed3d7a634186aaa43342f7_onEachFeature,
+            
+                style: geo_json_ff392f46eaed3d7a634186aaa43342f7_styler,
+            ...{
+}
+        });
+
+        function geo_json_ff392f46eaed3d7a634186aaa43342f7_add (data) {
+            geo_json_ff392f46eaed3d7a634186aaa43342f7
+                .addData(data);
+        }
+            geo_json_ff392f46eaed3d7a634186aaa43342f7_add({"features": [{"geometry": {"coordinates": [[[-103.4118047567883, 20.727667476598082], [-103.39982959528426, 20.730944377856837], [-103.3960601292127, 20.71576319773367], [-103.39897422542, 20.709120442030425], [-103.41444953255578, 20.722207373787448], [-103.4118047567883, 20.727667476598082]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_ff392f46eaed3d7a634186aaa43342f7.bindTooltip(
+                `<div>
+                     Centro de Salud Zapopan Norte No 1 (2.61 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_ff392f46eaed3d7a634186aaa43342f7.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_b731eba9e51d11ed251f59a66b83037e_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#98df8a", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_b731eba9e51d11ed251f59a66b83037e_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_b731eba9e51d11ed251f59a66b83037e = L.geoJson(null, {
+                onEachFeature: geo_json_b731eba9e51d11ed251f59a66b83037e_onEachFeature,
+            
+                style: geo_json_b731eba9e51d11ed251f59a66b83037e_styler,
+            ...{
+}
+        });
+
+        function geo_json_b731eba9e51d11ed251f59a66b83037e_add (data) {
+            geo_json_b731eba9e51d11ed251f59a66b83037e
+                .addData(data);
+        }
+            geo_json_b731eba9e51d11ed251f59a66b83037e_add({"features": [{"geometry": {"coordinates": [[[-103.48585600986446, 20.74270341480846], [-103.52466021877564, 20.713196369838375], [-103.5308652, 20.721425499999995], [-103.5309247, 20.801573999999995], [-103.5066023, 20.805234399999996], [-103.500577, 20.80561189999999], [-103.48580017928637, 20.805650304604708], [-103.48585600986446, 20.74270341480846]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_b731eba9e51d11ed251f59a66b83037e.bindTooltip(
+                `<div>
+                     Cruz Verde Santa Lucía (40.47 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_b731eba9e51d11ed251f59a66b83037e.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_82c50f05a6ba78c16a6fab5d983b6289_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#d62728", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_82c50f05a6ba78c16a6fab5d983b6289_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_82c50f05a6ba78c16a6fab5d983b6289 = L.geoJson(null, {
+                onEachFeature: geo_json_82c50f05a6ba78c16a6fab5d983b6289_onEachFeature,
+            
+                style: geo_json_82c50f05a6ba78c16a6fab5d983b6289_styler,
+            ...{
+}
+        });
+
+        function geo_json_82c50f05a6ba78c16a6fab5d983b6289_add (data) {
+            geo_json_82c50f05a6ba78c16a6fab5d983b6289
+                .addData(data);
+        }
+            geo_json_82c50f05a6ba78c16a6fab5d983b6289_add({"features": [{"geometry": {"coordinates": [[[-103.37808309279447, 20.72221624821637], [-103.39019468282085, 20.727418415921083], [-103.39366115664991, 20.734567566033398], [-103.38498857485251, 20.756047660202853], [-103.37722278224345, 20.762909128547303], [-103.3771686, 20.726898800000004], [-103.37717123671368, 20.721982763242334], [-103.37808309279447, 20.72221624821637]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_82c50f05a6ba78c16a6fab5d983b6289.bindTooltip(
+                `<div>
+                     Cruz Verde de Zapopan (4.95 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_82c50f05a6ba78c16a6fab5d983b6289.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_1bd5bf95777e88f880186829c7308f9f_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#ff9896", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_1bd5bf95777e88f880186829c7308f9f_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_1bd5bf95777e88f880186829c7308f9f = L.geoJson(null, {
+                onEachFeature: geo_json_1bd5bf95777e88f880186829c7308f9f_onEachFeature,
+            
+                style: geo_json_1bd5bf95777e88f880186829c7308f9f_styler,
+            ...{
+}
+        });
+
+        function geo_json_1bd5bf95777e88f880186829c7308f9f_add (data) {
+            geo_json_1bd5bf95777e88f880186829c7308f9f
+                .addData(data);
+        }
+            geo_json_1bd5bf95777e88f880186829c7308f9f_add({"features": [{"geometry": {"coordinates": [[[-103.40449431999014, 20.69569780289422], [-103.38867783955902, 20.67861684806716], [-103.39215795295416, 20.6667083059617], [-103.39934831645247, 20.671387614051277], [-103.41534403559439, 20.690194628897494], [-103.40449431999014, 20.69569780289422]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_1bd5bf95777e88f880186829c7308f9f.bindTooltip(
+                `<div>
+                     Hospital Angeles del Carmen (3.98 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_1bd5bf95777e88f880186829c7308f9f.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_349ec623dfe7d222cd57e6cf718a5299_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#9467bd", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_349ec623dfe7d222cd57e6cf718a5299_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_349ec623dfe7d222cd57e6cf718a5299 = L.geoJson(null, {
+                onEachFeature: geo_json_349ec623dfe7d222cd57e6cf718a5299_onEachFeature,
+            
+                style: geo_json_349ec623dfe7d222cd57e6cf718a5299_styler,
+            ...{
+}
+        });
+
+        function geo_json_349ec623dfe7d222cd57e6cf718a5299_add (data) {
+            geo_json_349ec623dfe7d222cd57e6cf718a5299
+                .addData(data);
+        }
+            geo_json_349ec623dfe7d222cd57e6cf718a5299_add({"features": [{"geometry": {"coordinates": [[[-103.38498857485251, 20.756047660202853], [-103.41577525481539, 20.745244290957228], [-103.45817963401974, 20.75973223803911], [-103.42595339105377, 20.8040238132514], [-103.37741030000001, 20.800894699999994], [-103.3772761, 20.798748499999995], [-103.37722278224345, 20.762909128547303], [-103.38498857485251, 20.756047660202853]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_349ec623dfe7d222cd57e6cf718a5299.bindTooltip(
+                `<div>
+                     Hospital Dr. Ángel Leaño (39.0 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_349ec623dfe7d222cd57e6cf718a5299.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_a02ed5eb28e4d880fada59947ea0a057_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#c5b0d5", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_a02ed5eb28e4d880fada59947ea0a057_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_a02ed5eb28e4d880fada59947ea0a057 = L.geoJson(null, {
+                onEachFeature: geo_json_a02ed5eb28e4d880fada59947ea0a057_onEachFeature,
+            
+                style: geo_json_a02ed5eb28e4d880fada59947ea0a057_styler,
+            ...{
+}
+        });
+
+        function geo_json_a02ed5eb28e4d880fada59947ea0a057_add (data) {
+            geo_json_a02ed5eb28e4d880fada59947ea0a057
+                .addData(data);
+        }
+            geo_json_a02ed5eb28e4d880fada59947ea0a057_add({"features": [{"geometry": {"coordinates": [[[-103.39019468282085, 20.727418415921083], [-103.39385480189263, 20.718667521922974], [-103.3960601292127, 20.71576319773367], [-103.39982959528426, 20.730944377856837], [-103.39366115664991, 20.734567566033398], [-103.39019468282085, 20.727418415921083]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_a02ed5eb28e4d880fada59947ea0a057.bindTooltip(
+                `<div>
+                     Hospital General de Zapopan (Civil) (Hospitalito) (1.14 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_a02ed5eb28e4d880fada59947ea0a057.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_15e4e07f76374e0f9be873ecc384ca4c_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#8c564b", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_15e4e07f76374e0f9be873ecc384ca4c_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_15e4e07f76374e0f9be873ecc384ca4c = L.geoJson(null, {
+                onEachFeature: geo_json_15e4e07f76374e0f9be873ecc384ca4c_onEachFeature,
+            
+                style: geo_json_15e4e07f76374e0f9be873ecc384ca4c_styler,
+            ...{
+}
+        });
+
+        function geo_json_15e4e07f76374e0f9be873ecc384ca4c_add (data) {
+            geo_json_15e4e07f76374e0f9be873ecc384ca4c
+                .addData(data);
+        }
+            geo_json_15e4e07f76374e0f9be873ecc384ca4c_add({"features": [{"geometry": {"coordinates": [[[-103.4463012855852, 20.69017203443688], [-103.42998984796698, 20.688329628671767], [-103.41475367138811, 20.66897980459669], [-103.41323312496375, 20.661810008303416], [-103.4367185, 20.661811599999997], [-103.4559586, 20.662146999999997], [-103.456302, 20.662179199999997], [-103.49744213374237, 20.682629078625904], [-103.4463012855852, 20.69017203443688]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_15e4e07f76374e0f9be873ecc384ca4c.bindTooltip(
+                `<div>
+                     Hospital Jardines de Guadalupe (17.62 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_15e4e07f76374e0f9be873ecc384ca4c.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_3b9772874af65c600bab51f55dff874f_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#c49c94", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_3b9772874af65c600bab51f55dff874f_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_3b9772874af65c600bab51f55dff874f = L.geoJson(null, {
+                onEachFeature: geo_json_3b9772874af65c600bab51f55dff874f_onEachFeature,
+            
+                style: geo_json_3b9772874af65c600bab51f55dff874f_styler,
+            ...{
+}
+        });
+
+        function geo_json_3b9772874af65c600bab51f55dff874f_add (data) {
+            geo_json_3b9772874af65c600bab51f55dff874f
+                .addData(data);
+        }
+            geo_json_3b9772874af65c600bab51f55dff874f_add({"features": [{"geometry": {"coordinates": [[[-103.48585600986446, 20.74270341480846], [-103.47103578686632, 20.75055363069997], [-103.41532084488746, 20.72194878285245], [-103.4463012855852, 20.69017203443688], [-103.49744213374237, 20.682629078625904], [-103.5041188, 20.685946499999996], [-103.52466021877564, 20.713196369838375], [-103.48585600986446, 20.74270341480846]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_3b9772874af65c600bab51f55dff874f.bindTooltip(
+                `<div>
+                     Hospital Real de San José (50.93 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_3b9772874af65c600bab51f55dff874f.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_16239cb51c49a07eeec85d1015a0ab3d_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#e377c2", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_16239cb51c49a07eeec85d1015a0ab3d_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_16239cb51c49a07eeec85d1015a0ab3d = L.geoJson(null, {
+                onEachFeature: geo_json_16239cb51c49a07eeec85d1015a0ab3d_onEachFeature,
+            
+                style: geo_json_16239cb51c49a07eeec85d1015a0ab3d_styler,
+            ...{
+}
+        });
+
+        function geo_json_16239cb51c49a07eeec85d1015a0ab3d_add (data) {
+            geo_json_16239cb51c49a07eeec85d1015a0ab3d
+                .addData(data);
+        }
+            geo_json_16239cb51c49a07eeec85d1015a0ab3d_add({"features": [{"geometry": {"coordinates": [[[-103.3960601292127, 20.71576319773367], [-103.39385480189263, 20.718667521922974], [-103.37808309279447, 20.72221624821637], [-103.37717123671368, 20.721982763242334], [-103.37717206275266, 20.720438010710076], [-103.39422436120535, 20.703680472376057], [-103.39681133744172, 20.7038546656999], [-103.39897422542, 20.709120442030425], [-103.3960601292127, 20.71576319773367]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_16239cb51c49a07eeec85d1015a0ab3d.bindTooltip(
+                `<div>
+                     Hospital Regional Dr. Valentín Gómez Farías (2.16 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_16239cb51c49a07eeec85d1015a0ab3d.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_8a0fa30e45a2176073b1c7f1a917fbcb_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#f7b6d2", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_8a0fa30e45a2176073b1c7f1a917fbcb_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_8a0fa30e45a2176073b1c7f1a917fbcb = L.geoJson(null, {
+                onEachFeature: geo_json_8a0fa30e45a2176073b1c7f1a917fbcb_onEachFeature,
+            
+                style: geo_json_8a0fa30e45a2176073b1c7f1a917fbcb_styler,
+            ...{
+}
+        });
+
+        function geo_json_8a0fa30e45a2176073b1c7f1a917fbcb_add (data) {
+            geo_json_8a0fa30e45a2176073b1c7f1a917fbcb
+                .addData(data);
+        }
+            geo_json_8a0fa30e45a2176073b1c7f1a917fbcb_add({"features": [{"geometry": {"coordinates": [[[-103.39681133744172, 20.7038546656999], [-103.39422436120535, 20.703680472376057], [-103.38373715548126, 20.69927102025061], [-103.3839614956476, 20.682170635241388], [-103.38867783955902, 20.67861684806716], [-103.40449431999014, 20.69569780289422], [-103.39681133744172, 20.7038546656999]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_8a0fa30e45a2176073b1c7f1a917fbcb.bindTooltip(
+                `<div>
+                     Hospital San Javier (3.7 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_8a0fa30e45a2176073b1c7f1a917fbcb.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_240470858811fdf76e0d91c01c8b386f_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#7f7f7f", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_240470858811fdf76e0d91c01c8b386f_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_240470858811fdf76e0d91c01c8b386f = L.geoJson(null, {
+                onEachFeature: geo_json_240470858811fdf76e0d91c01c8b386f_onEachFeature,
+            
+                style: geo_json_240470858811fdf76e0d91c01c8b386f_styler,
+            ...{
+}
+        });
+
+        function geo_json_240470858811fdf76e0d91c01c8b386f_add (data) {
+            geo_json_240470858811fdf76e0d91c01c8b386f
+                .addData(data);
+        }
+            geo_json_240470858811fdf76e0d91c01c8b386f_add({"features": [{"geometry": {"coordinates": [[[-103.3839614956476, 20.682170635241388], [-103.38373715548126, 20.69927102025061], [-103.37718319788435, 20.69939288937122], [-103.37719239295332, 20.681691362551526], [-103.3839614956476, 20.682170635241388]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_240470858811fdf76e0d91c01c8b386f.bindTooltip(
+                `<div>
+                     Hospital San Pío (1.34 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_240470858811fdf76e0d91c01c8b386f.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_f008aa901b01654feb9621d66a928c29_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#c7c7c7", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_f008aa901b01654feb9621d66a928c29_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_f008aa901b01654feb9621d66a928c29 = L.geoJson(null, {
+                onEachFeature: geo_json_f008aa901b01654feb9621d66a928c29_onEachFeature,
+            
+                style: geo_json_f008aa901b01654feb9621d66a928c29_styler,
+            ...{
+}
+        });
+
+        function geo_json_f008aa901b01654feb9621d66a928c29_add (data) {
+            geo_json_f008aa901b01654feb9621d66a928c29
+                .addData(data);
+        }
+            geo_json_f008aa901b01654feb9621d66a928c29_add({"features": [{"geometry": {"coordinates": [[[-103.41475367138811, 20.66897980459669], [-103.39934831645247, 20.671387614051277], [-103.39215795295416, 20.6667083059617], [-103.39054493819668, 20.6618054325028], [-103.41323312496375, 20.661810008303416], [-103.41475367138811, 20.66897980459669]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_f008aa901b01654feb9621d66a928c29.bindTooltip(
+                `<div>
+                     Hospital Santa María Chapalita (2.07 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_f008aa901b01654feb9621d66a928c29.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_c49655135c08ed198167e797dabeb16b_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#bcbd22", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_c49655135c08ed198167e797dabeb16b_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_c49655135c08ed198167e797dabeb16b = L.geoJson(null, {
+                onEachFeature: geo_json_c49655135c08ed198167e797dabeb16b_onEachFeature,
+            
+                style: geo_json_c49655135c08ed198167e797dabeb16b_styler,
+            ...{
+}
+        });
+
+        function geo_json_c49655135c08ed198167e797dabeb16b_add (data) {
+            geo_json_c49655135c08ed198167e797dabeb16b
+                .addData(data);
+        }
+            geo_json_c49655135c08ed198167e797dabeb16b_add({"features": [{"geometry": {"coordinates": [[[-103.39215795295416, 20.6667083059617], [-103.38867783955902, 20.67861684806716], [-103.3839614956476, 20.682170635241388], [-103.37719239295332, 20.681691362551526], [-103.3771925, 20.681483499999995], [-103.3772308, 20.662916600000003], [-103.37868420000001, 20.6622781], [-103.3795568, 20.661930799999997], [-103.3800321, 20.6618023], [-103.39054493819668, 20.6618054325028], [-103.39215795295416, 20.6667083059617]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_c49655135c08ed198167e797dabeb16b.bindTooltip(
+                `<div>
+                     Hospital Vallarta (2.95 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_c49655135c08ed198167e797dabeb16b.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_023bc136d474924790c900641c554b07_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#dbdb8d", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_023bc136d474924790c900641c554b07_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_023bc136d474924790c900641c554b07 = L.geoJson(null, {
+                onEachFeature: geo_json_023bc136d474924790c900641c554b07_onEachFeature,
+            
+                style: geo_json_023bc136d474924790c900641c554b07_styler,
+            ...{
+}
+        });
+
+        function geo_json_023bc136d474924790c900641c554b07_add (data) {
+            geo_json_023bc136d474924790c900641c554b07
+                .addData(data);
+        }
+            geo_json_023bc136d474924790c900641c554b07_add({"features": [{"geometry": {"coordinates": [[[-103.39019468282085, 20.727418415921083], [-103.37808309279447, 20.72221624821637], [-103.39385480189263, 20.718667521922974], [-103.39019468282085, 20.727418415921083]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_023bc136d474924790c900641c554b07.bindTooltip(
+                `<div>
+                     IMSS Clínica Número 53 (0.72 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_023bc136d474924790c900641c554b07.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#17becf", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a = L.geoJson(null, {
+                onEachFeature: geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a_onEachFeature,
+            
+                style: geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a_styler,
+            ...{
+}
+        });
+
+        function geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a_add (data) {
+            geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a
+                .addData(data);
+        }
+            geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a_add({"features": [{"geometry": {"coordinates": [[[-103.41534403559439, 20.690194628897494], [-103.39934831645247, 20.671387614051277], [-103.41475367138811, 20.66897980459669], [-103.42998984796698, 20.688329628671767], [-103.41534403559439, 20.690194628897494]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a.bindTooltip(
+                `<div>
+                     Real San José (3.69 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_b264caefdbeaf0f323ce5abd2ddfdd7a.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+        function geo_json_a18775b70d5e2f4730d1bf9632041d91_styler(feature) {
+            switch(feature.id) {
+                default:
+                    return {"color": "#333", "fillColor": "#9edae5", "fillOpacity": 0.3, "weight": 1};
+            }
+        }
+
+        function geo_json_a18775b70d5e2f4730d1bf9632041d91_onEachFeature(feature, layer) {
+            (function propagate(parent){
+                if (typeof parent.eachLayer !== "function") {return;}
+                parent.eachLayer(function (child) {
+                    if (child.feature === undefined) { child.feature = feature; }
+                    propagate(child);
+                })
+            })(layer)
+
+            layer.on({
+            });
+        };
+        var geo_json_a18775b70d5e2f4730d1bf9632041d91 = L.geoJson(null, {
+                onEachFeature: geo_json_a18775b70d5e2f4730d1bf9632041d91_onEachFeature,
+            
+                style: geo_json_a18775b70d5e2f4730d1bf9632041d91_styler,
+            ...{
+}
+        });
+
+        function geo_json_a18775b70d5e2f4730d1bf9632041d91_add (data) {
+            geo_json_a18775b70d5e2f4730d1bf9632041d91
+                .addData(data);
+        }
+            geo_json_a18775b70d5e2f4730d1bf9632041d91_add({"features": [{"geometry": {"coordinates": [[[-103.41577525481539, 20.745244290957228], [-103.38498857485251, 20.756047660202853], [-103.39366115664991, 20.734567566033398], [-103.39982959528426, 20.730944377856837], [-103.4118047567883, 20.727667476598082], [-103.41577525481539, 20.745244290957228]]], "type": "Polygon"}, "id": "0", "type": "Feature"}], "type": "FeatureCollection"});
+
+        
+    
+            geo_json_a18775b70d5e2f4730d1bf9632041d91.bindTooltip(
+                `<div>
+                     Unidad Médica Familiar ISSSTE - Tuzanía (5.4 km²)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            geo_json_a18775b70d5e2f4730d1bf9632041d91.addTo(feature_group_451c99e193178882e35c3cb5aa3a94bb);
+        
+    
+            feature_group_451c99e193178882e35c3cb5aa3a94bb.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var marker_4751cbb7564c4c05b5e2872a768b4ccf = L.marker(
+                [20.710895019605235, -103.37868579477409],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_d0c32e4043ef6c621d458ad8cf30b85c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_4751cbb7564c4c05b5e2872a768b4ccf.bindTooltip(
+                `<div>
+                     0. CID - Sucursal San Francisco de Asis
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_4751cbb7564c4c05b5e2872a768b4ccf.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_4751cbb7564c4c05b5e2872a768b4ccf.setIcon(icon_d0c32e4043ef6c621d458ad8cf30b85c);
+            
+    
+            var marker_1d47a998aefc40d2c4ee9a21d34ddf40 = L.marker(
+                [20.70871181668593, -103.41443468178271],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_565a81543efb54b20ce27c891f8af04c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_1d47a998aefc40d2c4ee9a21d34ddf40.bindTooltip(
+                `<div>
+                     1. Centro Medico Puerta de Hierro
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_1d47a998aefc40d2c4ee9a21d34ddf40.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_1d47a998aefc40d2c4ee9a21d34ddf40.setIcon(icon_565a81543efb54b20ce27c891f8af04c);
+            
+    
+            var marker_d06b711f5cfc3f56dce3e3affa7e1bf4 = L.marker(
+                [20.73326800678561, -103.42266880438515],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_8343637fe318cdcea061b61f0945e2a1 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_d06b711f5cfc3f56dce3e3affa7e1bf4.bindTooltip(
+                `<div>
+                     2. Centro de Salud Santa Margarita
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_d06b711f5cfc3f56dce3e3affa7e1bf4.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_d06b711f5cfc3f56dce3e3affa7e1bf4.setIcon(icon_8343637fe318cdcea061b61f0945e2a1);
+            
+    
+            var marker_8c1293c326fc9e93cdfc432ec3394fea = L.marker(
+                [20.799025434176844, -103.47572416772684],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_1768167eba1dc61e1c20fa1cff5e4a45 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_8c1293c326fc9e93cdfc432ec3394fea.bindTooltip(
+                `<div>
+                     3. Centro de Salud Tesistán
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_8c1293c326fc9e93cdfc432ec3394fea.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_8c1293c326fc9e93cdfc432ec3394fea.setIcon(icon_1768167eba1dc61e1c20fa1cff5e4a45);
+            
+    
+            var marker_b4f5f45b84ea3af3b7775921d21f9c5f = L.marker(
+                [20.7236283, -103.4001848],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_abc2ea884f23098fc50197f79f9dc546 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_b4f5f45b84ea3af3b7775921d21f9c5f.bindTooltip(
+                `<div>
+                     4. Centro de Salud Zapopan Norte No 1
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_b4f5f45b84ea3af3b7775921d21f9c5f.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_b4f5f45b84ea3af3b7775921d21f9c5f.setIcon(icon_abc2ea884f23098fc50197f79f9dc546);
+            
+    
+            var marker_7d3559e45c3543abc49f76f46926302d = L.marker(
+                [20.799041456662643, -103.4958881455607],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_849b79a0adad3109ab4c2b2e7d453e15 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_7d3559e45c3543abc49f76f46926302d.bindTooltip(
+                `<div>
+                     5. Cruz Verde Santa Lucía
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_7d3559e45c3543abc49f76f46926302d.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_7d3559e45c3543abc49f76f46926302d.setIcon(icon_849b79a0adad3109ab4c2b2e7d453e15);
+            
+    
+            var marker_7941ac191a93bf95676a0c3af1a7d334 = L.marker(
+                [20.7296985, -103.3840302],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_8cd9ba8609512d1a8e709d7937056e15 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_7941ac191a93bf95676a0c3af1a7d334.bindTooltip(
+                `<div>
+                     6. Cruz Verde de Zapopan
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_7941ac191a93bf95676a0c3af1a7d334.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_7941ac191a93bf95676a0c3af1a7d334.setIcon(icon_8cd9ba8609512d1a8e709d7937056e15);
+            
+    
+            var marker_29eb6dfa22399e883fe8acfef3a1a411 = L.marker(
+                [20.68072999678365, -103.39840706953481],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_a4474023b23dd99f8f8e5408f5e5468b = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_29eb6dfa22399e883fe8acfef3a1a411.bindTooltip(
+                `<div>
+                     7. Hospital Angeles del Carmen
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_29eb6dfa22399e883fe8acfef3a1a411.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_29eb6dfa22399e883fe8acfef3a1a411.setIcon(icon_a4474023b23dd99f8f8e5408f5e5468b);
+            
+    
+            var marker_6716663e0243a377df77d208d1544b06 = L.marker(
+                [20.75858991355581, -103.41288760977963],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_71e85d60ff5226219d49e1377b59e117 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_6716663e0243a377df77d208d1544b06.bindTooltip(
+                `<div>
+                     8. Hospital Dr. Ángel Leaño
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_6716663e0243a377df77d208d1544b06.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_6716663e0243a377df77d208d1544b06.setIcon(icon_71e85d60ff5226219d49e1377b59e117);
+            
+    
+            var marker_458e5b056b9bbc7509c36d148151a129 = L.marker(
+                [20.724533548418595, -103.39606585055023],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_3012f8be6c826e66ced2a07bf4367780 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_458e5b056b9bbc7509c36d148151a129.bindTooltip(
+                `<div>
+                     9. Hospital General de Zapopan (Civil) (Hospitalito)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_458e5b056b9bbc7509c36d148151a129.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_458e5b056b9bbc7509c36d148151a129.setIcon(icon_3012f8be6c826e66ced2a07bf4367780);
+            
+    
+            var marker_fa4c3a58e256b6d905913d3f62307bf1 = L.marker(
+                [20.6650608, -103.4200084],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_123ad0711d757b9a30db8764311e2ba9 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_fa4c3a58e256b6d905913d3f62307bf1.bindTooltip(
+                `<div>
+                     10. Hospital Jardines de Guadalupe
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_fa4c3a58e256b6d905913d3f62307bf1.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_fa4c3a58e256b6d905913d3f62307bf1.setIcon(icon_123ad0711d757b9a30db8764311e2ba9);
+            
+    
+            var marker_1da18e0519c6d4668e9d91372fb07515 = L.marker(
+                [20.721642423874965, -103.4294145482554],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_f8190c23ef7038d999127665e10c1b81 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_1da18e0519c6d4668e9d91372fb07515.bindTooltip(
+                `<div>
+                     11. Hospital Real de San José
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_1da18e0519c6d4668e9d91372fb07515.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_1da18e0519c6d4668e9d91372fb07515.setIcon(icon_f8190c23ef7038d999127665e10c1b81);
+            
+    
+            var marker_106ee1ea6fdd00e08fa958037b330fdd = L.marker(
+                [20.7186010129283, -103.38723990532674],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_1e654d44572ca6ca84971d53f6d298bd = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_106ee1ea6fdd00e08fa958037b330fdd.bindTooltip(
+                `<div>
+                     12. Hospital Regional Dr. Valentín Gómez Farías
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_106ee1ea6fdd00e08fa958037b330fdd.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_106ee1ea6fdd00e08fa958037b330fdd.setIcon(icon_1e654d44572ca6ca84971d53f6d298bd);
+            
+    
+            var marker_ae41705fed87c3fd861f9a2f4f8dc9c2 = L.marker(
+                [20.687975954820956, -103.38957046330812],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_21f61bfaa059c260bfdf7afe0ae449de = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_ae41705fed87c3fd861f9a2f4f8dc9c2.bindTooltip(
+                `<div>
+                     13. Hospital San Javier
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_ae41705fed87c3fd861f9a2f4f8dc9c2.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_ae41705fed87c3fd861f9a2f4f8dc9c2.setIcon(icon_21f61bfaa059c260bfdf7afe0ae449de);
+            
+    
+            var marker_074f7bdda24d54e6937d2687963cf1d6 = L.marker(
+                [20.6878439, -103.378202],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_3c9a4e50ac6ba49cce76062884d0a320 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_074f7bdda24d54e6937d2687963cf1d6.bindTooltip(
+                `<div>
+                     14. Hospital San Pío
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_074f7bdda24d54e6937d2687963cf1d6.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_074f7bdda24d54e6937d2687963cf1d6.setIcon(icon_3c9a4e50ac6ba49cce76062884d0a320);
+            
+    
+            var marker_51160e41e940fcd847765bebfab21d15 = L.marker(
+                [20.667259785973087, -103.40830298171338],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_baf3c0e2bdd998d7428614a306fcfc5c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_51160e41e940fcd847765bebfab21d15.bindTooltip(
+                `<div>
+                     15. Hospital Santa María Chapalita
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_51160e41e940fcd847765bebfab21d15.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_51160e41e940fcd847765bebfab21d15.setIcon(icon_baf3c0e2bdd998d7428614a306fcfc5c);
+            
+    
+            var marker_1f5b14824c64ac8fb79a425a87139d95 = L.marker(
+                [20.6757503, -103.379169],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_2ecb89b620a7c511dc9a5ffe8972760a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_1f5b14824c64ac8fb79a425a87139d95.bindTooltip(
+                `<div>
+                     16. Hospital Vallarta
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_1f5b14824c64ac8fb79a425a87139d95.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_1f5b14824c64ac8fb79a425a87139d95.setIcon(icon_2ecb89b620a7c511dc9a5ffe8972760a);
+            
+    
+            var marker_1d4e33e9d067fb68035eeb07d279e20d = L.marker(
+                [20.721542931747436, -103.38798776259584],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_adbe582def4793409297fbd79a5ceba1 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_1d4e33e9d067fb68035eeb07d279e20d.bindTooltip(
+                `<div>
+                     17. IMSS Clínica Número 53
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_1d4e33e9d067fb68035eeb07d279e20d.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_1d4e33e9d067fb68035eeb07d279e20d.setIcon(icon_adbe582def4793409297fbd79a5ceba1);
+            
+    
+            var marker_97209d2c4391ab1c7cf3cb9703005443 = L.marker(
+                [20.67257015288641, -103.40924008467162],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_c002b525502e897973c5c3a8ac9caea7 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_97209d2c4391ab1c7cf3cb9703005443.bindTooltip(
+                `<div>
+                     18. Real San José
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_97209d2c4391ab1c7cf3cb9703005443.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_97209d2c4391ab1c7cf3cb9703005443.setIcon(icon_c002b525502e897973c5c3a8ac9caea7);
+            
+    
+            var marker_812e41f49d10ef6d9b0abfb95873dc8f = L.marker(
+                [20.7369401, -103.4043002],
+                {
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var icon_39514f9bbb504529a073ec953da25f96 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "plus",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+            marker_812e41f49d10ef6d9b0abfb95873dc8f.bindTooltip(
+                `<div>
+                     19. Unidad Médica Familiar ISSSTE - Tuzanía
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                {
+                    const element = marker_812e41f49d10ef6d9b0abfb95873dc8f.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_812e41f49d10ef6d9b0abfb95873dc8f.setIcon(icon_39514f9bbb504529a073ec953da25f96);
+            
+    
+            var feature_group_b5bec224f7e0372df047ce1ff8d906d0 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_271553e8868667707128ef414c168bc9 = L.polyline(
+                [[20.7317165, -103.455167], [20.7316029, -103.4551952], [20.7315055, -103.4546562], [20.7315051, -103.454614], [20.7314883, -103.4545625], [20.7314295, -103.4542475], [20.7313569, -103.4538774], [20.7312939, -103.4533892], [20.7312648, -103.4531939], [20.7312406, -103.4530083], [20.7312125, -103.452812], [20.7312029, -103.4527513], [20.731187, -103.4526433], [20.731141, -103.4523408], [20.7310896, -103.4519317], [20.7310635, -103.4517141], [20.7309927, -103.4516465], [20.7309672, -103.4514793], [20.730973, -103.4514576], [20.7309938, -103.4513792], [20.7310137, -103.4513042], [20.7309848, -103.4511069], [20.7309638, -103.4507448], [20.7309282, -103.450326], [20.7309208, -103.4502675], [20.7308513, -103.4495996], [20.7307253, -103.4486033], [20.7306746, -103.4482018], [20.7305038, -103.4466711], [20.7304853, -103.4465115], [20.73036, -103.4453807], [20.7303117, -103.4449982], [20.7303009, -103.4449081], [20.7301878, -103.443794], [20.7301385, -103.4433488], [20.7300721, -103.4427892], [20.7300407, -103.4425153], [20.7300325, -103.4424462], [20.730021, -103.442338], [20.7298554, -103.4409094], [20.7298478, -103.4408437], [20.7298358, -103.4407399], [20.7297476, -103.4399786], [20.7297239, -103.4397736], [20.7297055, -103.4396192], [20.7296918, -103.4394747], [20.7296666, -103.4392396], [20.7296237, -103.438856], [20.7295894, -103.438585], [20.7295824, -103.4384895], [20.7293268, -103.436172], [20.7293197, -103.436048], [20.7293282, -103.435931], [20.7294138, -103.4354572], [20.7294233, -103.435405], [20.7294743, -103.4351231], [20.7294962, -103.4350014], [20.7295753, -103.4345642], [20.7295875, -103.4344967], [20.7295915, -103.4344752], [20.7296291, -103.434272], [20.729676, -103.4339994], [20.729732, -103.4336966], [20.7297559, -103.4335636], [20.7297827, -103.4333835], [20.7297955, -103.4331869], [20.7297966, -103.4328944], [20.7297972, -103.4327301], [20.7297975, -103.4326657], [20.7298078, -103.4314897], [20.7297561, -103.4313716], [20.7297027, -103.4312817], [20.7296408, -103.4312059], [20.7295761, -103.4311456], [20.7294676, -103.4310775], [20.7283087, -103.431108], [20.728203, -103.4311124], [20.7270282, -103.4311449], [20.7269383, -103.4311474], [20.7265397, -103.4311521], [20.7261918, -103.4311255], [20.7259258, -103.4310701], [20.7258129, -103.4310379], [20.7256474, -103.4309816], [20.7255812, -103.4309585], [20.7249323, -103.4306385], [20.7247115, -103.4305467], [20.7244204, -103.4304404], [20.724335, -103.4304198], [20.7241983, -103.4303867], [20.724148, -103.4303737], [20.7240405, -103.4303493], [20.7238959, -103.4303307], [20.7237157, -103.4303075], [20.7235508, -103.4302951], [20.7233926, -103.4302832], [20.7232701, -103.4302844], [20.7230989, -103.4302914], [20.7228231, -103.4303157], [20.7228015, -103.4303183], [20.7221295, -103.4304432], [20.7214056, -103.4305912], [20.7213435, -103.4306039], [20.7211685, -103.4306392], [20.7210639, -103.4302965], [20.7209608, -103.4299567], [20.7209431, -103.4298984], [20.7207642, -103.4292743], [20.7207206, -103.4289], [20.7207038, -103.4270195], [20.7207035, -103.4255514], [20.7207031, -103.4255327], [20.7206971, -103.4250051], [20.7206975, -103.4247632], [20.720784, -103.4242952], [20.7209892, -103.4237883], [20.7210124, -103.4237389], [20.7210495, -103.4237108], [20.7211118, -103.4237182], [20.7210512, -103.4238245], [20.7210126, -103.423899], [20.7209785, -103.423976], [20.7209478, -103.4240582], [20.720922, -103.4241423], [20.7209048, -103.4242519], [20.7208919, -103.4243622], [20.7208844, -103.424455], [20.7208799, -103.4245479], [20.720872, -103.4246936], [20.7208449, -103.4253553], [20.7208105, -103.425694], [20.7208171, -103.4266971], [20.720819, -103.4267846], [20.7208209, -103.4268634], [20.7208184, -103.4280516], [20.7208062, -103.4288612], [20.7208265, -103.42905], [20.7208565, -103.4292351], [20.7209301, -103.4294902]],
+                {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#1f77b4", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_b5bec224f7e0372df047ce1ff8d906d0);
+        
+    
+            poly_line_271553e8868667707128ef414c168bc9.bindTooltip(
+                `<div>
+                     4.9 km, 5.7 min
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bd0649f3bf0af37de2c3652cdd3a6d1f = L.circleMarker(
+                [20.733748, -103.454085],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b5bec224f7e0372df047ce1ff8d906d0);
+        
+    
+            circle_marker_bd0649f3bf0af37de2c3652cdd3a6d1f.bindTooltip(
+                `<div>
+                     Tec de Monterrey campus Guadalajara → Hospital Real de San José
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_b5bec224f7e0372df047ce1ff8d906d0.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var feature_group_4bb341ccf4fbb2e87de432176577ab0b = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_791d10f42631f7382ab8737ca70f2b3d = L.polyline(
+                [[20.6754724, -103.4321043], [20.6752429, -103.4321617], [20.6748029, -103.4301336], [20.6746953, -103.4301592], [20.6740844, -103.4303049], [20.674051, -103.4301517], [20.6738817, -103.4293767], [20.6737318, -103.4286905], [20.6737161, -103.4286187], [20.6733918, -103.4271339], [20.6733708, -103.4270375], [20.6731982, -103.4262513], [20.6730103, -103.4253831], [20.6722794, -103.4255245], [20.6716979, -103.4256376], [20.6711283, -103.4257483], [20.6706135, -103.4258437], [20.6700591, -103.4259464], [20.6695314, -103.426052], [20.6688806, -103.4261769], [20.6688815, -103.42603], [20.6688908, -103.4245294], [20.6688843, -103.4244528], [20.668873, -103.4243779], [20.6687808, -103.423799], [20.6687595, -103.4235958], [20.668639, -103.423607], [20.6681696, -103.4236284], [20.6677194, -103.4236433], [20.6676428, -103.423619], [20.667517, -103.4235382], [20.6673072, -103.4233775], [20.6672128, -103.423336], [20.6668574, -103.4232969], [20.6661867, -103.423217], [20.6655938, -103.4231409], [20.6647794, -103.4230495], [20.6648039, -103.4228911], [20.665051, -103.4212934], [20.6651984, -103.4203604], [20.6652296, -103.4201387]],
+                {"bubblingMouseEvents": true, "color": "#ff7f0e", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#ff7f0e", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_4bb341ccf4fbb2e87de432176577ab0b);
+        
+    
+            poly_line_791d10f42631f7382ab8737ca70f2b3d.bindTooltip(
+                `<div>
+                     2.3 km, 3.4 min
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9e9364bc83b9e05840f3569b9a6f6d2f = L.circleMarker(
+                [20.676899, -103.432026],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_4bb341ccf4fbb2e87de432176577ab0b);
+        
+    
+            circle_marker_9e9364bc83b9e05840f3569b9a6f6d2f.bindTooltip(
+                `<div>
+                     Plaza Galerías Guadalajara → Hospital Jardines de Guadalupe
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_4bb341ccf4fbb2e87de432176577ab0b.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var feature_group_9b6dfc6dd954ed9b922ff941fd1a3203 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_4958359029d4ddb0b037966a52eb0f46 = L.polyline(
+                [[20.721858, -103.3923492], [20.7217292, -103.3915779], [20.7215117, -103.3903663], [20.7215014, -103.3903092], [20.7214271, -103.3898599], [20.7213491, -103.3893887], [20.721188, -103.3884844], [20.7212917, -103.3884589], [20.7218995, -103.3883407], [20.7221729, -103.3882806], [20.7225413, -103.3881561], [20.722667, -103.3881136], [20.7227749, -103.3880772], [20.7227266, -103.3877754], [20.7227229, -103.3877424], [20.7225582, -103.3877638], [20.7224597, -103.3877644], [20.7223821, -103.3877587], [20.7222994, -103.3877473], [20.7222254, -103.3877262], [20.7217956, -103.3876059]],
+                {"bubblingMouseEvents": true, "color": "#2ca02c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2ca02c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_9b6dfc6dd954ed9b922ff941fd1a3203);
+        
+    
+            poly_line_4958359029d4ddb0b037966a52eb0f46.bindTooltip(
+                `<div>
+                     0.7 km, 0.9 min
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c161280eedbb2f31014f24c663df5be7 = L.circleMarker(
+                [20.721328, -103.392347],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_9b6dfc6dd954ed9b922ff941fd1a3203);
+        
+    
+            circle_marker_c161280eedbb2f31014f24c663df5be7.bindTooltip(
+                `<div>
+                     Basílica de Zapopan → IMSS Clínica Número 53
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_9b6dfc6dd954ed9b922ff941fd1a3203.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var feature_group_4999e6502f423e71afe8145a27a2a9f9 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_4d7296c7813b264599278749d5972674 = L.polyline(
+                [[20.7129888, -103.479823], [20.7129642, -103.4800228], [20.7129567, -103.4802394], [20.7130131, -103.4806055], [20.7131103, -103.4806162], [20.713153, -103.4806303], [20.7132006, -103.4806678], [20.7132439, -103.4807289], [20.7135588, -103.4811607], [20.7137896, -103.4811996], [20.7140643, -103.481217], [20.7141722, -103.4812036], [20.7144143, -103.4810641], [20.7146392, -103.480935], [20.7149713, -103.4807443], [20.7154906, -103.4805036], [20.7161115, -103.4803621], [20.7164652, -103.4803292], [20.7165092, -103.4803272], [20.7169168, -103.4803319], [20.7173433, -103.48035], [20.7173696, -103.4803512], [20.7173966, -103.4803218], [20.7174236, -103.4802876], [20.7174553, -103.4802288], [20.7168569, -103.4780666], [20.7168028, -103.4778725], [20.7164103, -103.4764644], [20.7163185, -103.4761691], [20.7162194, -103.475799], [20.7161115, -103.4753899], [20.7160695, -103.4752213], [20.7158919, -103.4746311], [20.7157559, -103.474265], [20.7156732, -103.4740846], [20.7155927, -103.4739091], [20.7152899, -103.4733694], [20.7151841, -103.4731947], [20.7150633, -103.4729304], [20.7146117, -103.4720683], [20.7144234, -103.4717275], [20.7143086, -103.4715134], [20.7142281, -103.4713709], [20.7141383, -103.471212], [20.7139581, -103.4709238], [20.7137971, -103.470734], [20.7136283, -103.4705804], [20.7134927, -103.4704609], [20.7124885, -103.4695763], [20.7120897, -103.469225], [20.7118393, -103.4690044], [20.7117827, -103.4689561], [20.7114921, -103.4687106], [20.7112852, -103.4685357], [20.7104963, -103.4677638], [20.7098783, -103.4672616], [20.7094288, -103.4668792], [20.7091544, -103.4666206], [20.7078366, -103.4655083], [20.7077791, -103.4654587], [20.7074425, -103.4651685], [20.7066912, -103.4645209], [20.7061233, -103.4640287], [20.7050844, -103.4631171], [20.7046083, -103.4627158], [20.7045286, -103.4626543], [20.70403, -103.4623169], [20.7037692, -103.4621001], [20.7030176, -103.4614534], [20.7027878, -103.4612556], [20.7026751, -103.4611587], [20.7022407, -103.4607849], [20.7019197, -103.4605017], [20.701857, -103.4604507], [20.7021235, -103.4602999], [20.7021394, -103.4602961], [20.7022253, -103.4602757], [20.702384, -103.4602019], [20.7024283, -103.4601901], [20.7025323, -103.4601623], [20.7033364, -103.4599222], [20.7036144, -103.4598398], [20.7036057, -103.4594685], [20.7037889, -103.4575588], [20.7037815, -103.4574844], [20.7037388, -103.4574193], [20.70202, -103.4555632], [20.7017778, -103.4554], [20.7016862, -103.4553419], [20.701558, -103.4552507], [20.7014133, -103.4549375], [20.7011879, -103.4546537], [20.6993614, -103.4526334], [20.6993434, -103.4526092], [20.699321, -103.4525824], [20.6989567, -103.4521825], [20.6991112, -103.4520662], [20.6991431, -103.4520383], [20.6992204, -103.4519695], [20.6992634, -103.4519303], [20.6994398, -103.4517603], [20.6999598, -103.4512245], [20.7002239, -103.4509824], [20.7006057, -103.4506689], [20.7012521, -103.4501336], [20.701699, -103.4497799], [20.7029014, -103.4488285], [20.7033832, -103.4484292], [20.7036716, -103.4481913], [20.7040228, -103.4478939], [20.7041224, -103.4478196], [20.7041961, -103.447788], [20.7043359, -103.4477554], [20.7044434, -103.4477199], [20.7044986, -103.447698], [20.7046659, -103.4475951], [20.7050661, -103.447267], [20.7058318, -103.4466632], [20.7067149, -103.4459538], [20.7068853, -103.4458017], [20.7069682, -103.4457278], [20.7072186, -103.4454913], [20.7075189, -103.4450487], [20.7076058, -103.4448193], [20.7077201, -103.4443478], [20.7078025, -103.4441436], [20.7080145, -103.4436993], [20.7086075, -103.4424112], [20.7093173, -103.4408291], [20.7093643, -103.4407332], [20.7096642, -103.4401211], [20.7100921, -103.4391644], [20.7103953, -103.4385222], [20.7111772, -103.4367642], [20.7115998, -103.4358547], [20.713303, -103.4321921], [20.7140593, -103.4305608], [20.7142848, -103.4300776], [20.7143915, -103.4298571], [20.7144143, -103.4298199], [20.714664, -103.4294481], [20.7149555, -103.4290632], [20.7152808, -103.4286617], [20.715973, -103.4279309], [20.716924, -103.426907], [20.7171599, -103.4266484], [20.7176738, -103.426037], [20.7178044, -103.4259046], [20.718197, -103.4254867], [20.718257, -103.4254037], [20.718351, -103.4254011], [20.7184532, -103.4253693], [20.7185994, -103.4252976], [20.7187056, -103.4252279], [20.7188071, -103.4251357], [20.7198061, -103.4240689], [20.7201239, -103.423701], [20.7203173, -103.4234854], [20.7203505, -103.4234513], [20.720388, -103.4234229], [20.7204245, -103.4234032], [20.7204632, -103.423389], [20.7205033, -103.4233805], [20.7205441, -103.4233778], [20.7205849, -103.4233811], [20.7206249, -103.4233903], [20.7206634, -103.4234051], [20.7206996, -103.4234254], [20.7207322, -103.42345], [20.7207614, -103.423479], [20.7207869, -103.4235119], [20.720808, -103.4235481], [20.7208245, -103.423587], [20.7208361, -103.4236278], [20.7208425, -103.4236699], [20.7208413, -103.4237198], [20.7208298, -103.4240129], [20.7208137, -103.4244412], [20.7207867, -103.4253387], [20.7208105, -103.425694], [20.7208171, -103.4266971], [20.720819, -103.4267846], [20.7208209, -103.4268634], [20.7208184, -103.4280516], [20.7208062, -103.4288612], [20.7208265, -103.42905], [20.7208565, -103.4292351], [20.7209301, -103.4294902]],
+                {"bubblingMouseEvents": true, "color": "#d62728", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#d62728", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_4999e6502f423e71afe8145a27a2a9f9);
+        
+    
+            poly_line_4d7296c7813b264599278749d5972674.bindTooltip(
+                `<div>
+                     9.2 km, 10.2 min
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f4bba19f99fdbe54b222d5ec68849d9f = L.circleMarker(
+                [20.713041, -103.479598],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_4999e6502f423e71afe8145a27a2a9f9);
+        
+    
+            circle_marker_f4bba19f99fdbe54b222d5ec68849d9f.bindTooltip(
+                `<div>
+                     Rancho Contento → Hospital Real de San José
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_4999e6502f423e71afe8145a27a2a9f9.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var feature_group_aa4e2a0840f3d2d0c14884ce4fd3325b = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_d51c5520ec3a3ebcd19f9aa8dd57c632 = L.polyline(
+                [[20.6718772, -103.4431569], [20.6718891, -103.4432244], [20.671678, -103.4432646], [20.6704353, -103.4435089], [20.6692213, -103.4437601], [20.6691676, -103.4437719], [20.6675582, -103.4440839], [20.6675424, -103.444087], [20.6668683, -103.4442126], [20.66673, -103.4442392], [20.6666558, -103.4442645], [20.666644, -103.4443068], [20.6666272, -103.4445294], [20.6665974, -103.4450777], [20.6665475, -103.4458346], [20.6664651, -103.4469003], [20.6664579, -103.4470252], [20.6663899, -103.4470276], [20.6661288, -103.4470369], [20.6653257, -103.4470886], [20.6646079, -103.4471405], [20.664359, -103.4471731], [20.6642386, -103.4472109], [20.6641342, -103.447241], [20.6641333, -103.4471802], [20.6641203, -103.4469517], [20.6641153, -103.4467812], [20.6641046, -103.446531], [20.6640945, -103.4463545], [20.664075, -103.4460485], [20.6640627, -103.4459247], [20.6640402, -103.4457732], [20.6640237, -103.4456991], [20.6639968, -103.445595], [20.6639622, -103.4454933], [20.6639264, -103.4454079], [20.6638151, -103.4452325], [20.6637408, -103.4451108], [20.6637073, -103.4450794], [20.6636719, -103.4450258], [20.6636498, -103.4449717], [20.6636414, -103.4449102], [20.6636451, -103.4448391], [20.6636713, -103.4447793], [20.6636389, -103.4447134], [20.6636274, -103.4446577], [20.6636262, -103.4445543], [20.6636645, -103.4443325], [20.6636774, -103.4442601], [20.6636806, -103.4442421], [20.6637108, -103.4439923], [20.6637115, -103.4439672], [20.6637169, -103.4437769], [20.6637282, -103.4434458], [20.663733, -103.4433031], [20.6637497, -103.4431636], [20.6638317, -103.4426829], [20.6638639, -103.4422242], [20.6638692, -103.4421441], [20.66387, -103.4420903], [20.6638717, -103.4419196], [20.6638728, -103.4418036], [20.6638726, -103.4417101], [20.663893, -103.4410715], [20.6638967, -103.4409654], [20.6639071, -103.4406687], [20.6639084, -103.4403639], [20.6639065, -103.4401839], [20.663904, -103.4400619], [20.6638963, -103.4399362], [20.6638469, -103.4395752], [20.6638307, -103.439339], [20.6638324, -103.4392625], [20.6638565, -103.4390343], [20.663924, -103.4389156], [20.6639227, -103.4388872], [20.6639309, -103.4388601], [20.6639476, -103.4388379], [20.6639706, -103.4388235], [20.6639913, -103.4388189], [20.6639784, -103.4371569], [20.6639808, -103.4370429], [20.664005, -103.4368587], [20.6640528, -103.4367998], [20.6640722, -103.4367698], [20.6640852, -103.4367394], [20.6642359, -103.4357561], [20.6645468, -103.4337276], [20.6647105, -103.4326248], [20.6647375, -103.4324712], [20.6647493, -103.4324037], [20.6648587, -103.4316853], [20.6645505, -103.4316237], [20.664123, -103.4315383], [20.6634842, -103.4314107], [20.6635024, -103.4312701], [20.6635529, -103.4309378], [20.6637821, -103.429431], [20.6638952, -103.4287087], [20.6639513, -103.4283503], [20.6639656, -103.4282594], [20.6641879, -103.4268395], [20.6644769, -103.4249939], [20.6646186, -103.4240895], [20.6646415, -103.4239413], [20.6647794, -103.4230495], [20.6648039, -103.4228911], [20.665051, -103.4212934], [20.6651984, -103.4203604], [20.6652296, -103.4201387]],
+                {"bubblingMouseEvents": true, "color": "#9467bd", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#9467bd", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_aa4e2a0840f3d2d0c14884ce4fd3325b);
+        
+    
+            poly_line_d51c5520ec3a3ebcd19f9aa8dd57c632.bindTooltip(
+                `<div>
+                     4.1 km, 6.0 min
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_542c2cf5929be353ef8c883448b519f6 = L.circleMarker(
+                [20.672204, -103.440417],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#9467bd", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_aa4e2a0840f3d2d0c14884ce4fd3325b);
+        
+    
+            circle_marker_542c2cf5929be353ef8c883448b519f6.bindTooltip(
+                `<div>
+                     Parque Metropolitano de Guadalajara → Hospital Jardines de Guadalupe
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_aa4e2a0840f3d2d0c14884ce4fd3325b.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var feature_group_3e7f05ad8d892086e99ccf0dc72aa8df = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_877d278ed7d16a40fde21963c8f18ce4 = L.polyline(
+                [[20.7416386, -103.513375], [20.7401571, -103.5088594], [20.740156, -103.5088134], [20.7401802, -103.5087848], [20.7405186, -103.5086739], [20.7417441, -103.508293], [20.7420356, -103.5081996], [20.7432645, -103.5078363], [20.7459483, -103.5070871], [20.7491765, -103.5062143], [20.7506248, -103.5058227], [20.7507616, -103.5057146], [20.7509631, -103.505946], [20.7525771, -103.5055454], [20.7526288, -103.5055326], [20.7528029, -103.5054942], [20.7556273, -103.5048714], [20.7611696, -103.5036895], [20.7612152, -103.5036798], [20.760746, -103.5022429], [20.7602832, -103.5008255], [20.7600994, -103.5002626], [20.7612781, -103.4999241], [20.7613382, -103.4999375], [20.7613909, -103.4999751], [20.761406, -103.500018], [20.761426, -103.5001172], [20.7616317, -103.5009688], [20.7642249, -103.5004404], [20.7645861, -103.5003948], [20.7655283, -103.5001485], [20.7655378, -103.5000698], [20.7662, -103.4957465], [20.7662953, -103.4957358], [20.7663667, -103.4957063], [20.7664621, -103.495658], [20.7698553, -103.4949285], [20.7699782, -103.4949432], [20.7701211, -103.4949365], [20.7708264, -103.4947167], [20.776002, -103.4935686], [20.7763531, -103.4934962], [20.7785574, -103.493008], [20.7788361, -103.4929589], [20.7790239, -103.4929168], [20.7792045, -103.4928792], [20.7830337, -103.4920451], [20.7834751, -103.4919673], [20.7835704, -103.4919164], [20.783603, -103.4918882], [20.7837998, -103.4918453], [20.7840644, -103.4920478], [20.7841847, -103.4921343], [20.7842374, -103.492145], [20.784554, -103.49208], [20.7845894, -103.4920833], [20.7846101, -103.4921065], [20.7848386, -103.4929497], [20.7850649, -103.4929276], [20.7851307, -103.4929416], [20.7852476, -103.4929916], [20.7852865, -103.4930596], [20.7853558, -103.4930268], [20.7854381, -103.4930046], [20.7855031, -103.4929871], [20.785605, -103.4929614], [20.7858334, -103.4929084], [20.7862723, -103.4928185], [20.7867219, -103.492752], [20.7872838, -103.4926691], [20.7878264, -103.49259], [20.7883054, -103.4925333], [20.7886905, -103.4924773], [20.789156, -103.4924244], [20.7895495, -103.4923764], [20.7899827, -103.4923042], [20.7909042, -103.4921139], [20.7915671, -103.4920842], [20.7918208, -103.4920729], [20.7919231, -103.4920469], [20.7921105, -103.4919461], [20.7921724, -103.4919129], [20.7922989, -103.4918909], [20.7925198, -103.4918524], [20.7927388, -103.4918175], [20.7930416, -103.4917612], [20.7930878, -103.4917536], [20.7935555, -103.4916722], [20.7941538, -103.4915601], [20.7944341, -103.4914926], [20.794711, -103.4918358], [20.7948579, -103.4920074], [20.7949788, -103.4921488], [20.795286, -103.4924754], [20.7955831, -103.4928549], [20.7958728, -103.4930992], [20.7959814, -103.493251], [20.79607, -103.493331], [20.7961721, -103.4933017], [20.796221, -103.4933151], [20.7965633, -103.4935083], [20.7968028, -103.4936129], [20.7971137, -103.4937885], [20.797204, -103.4939583], [20.7973445, -103.4942023], [20.7973437, -103.4943184], [20.797506, -103.4945723], [20.7977001, -103.4948033], [20.7978581, -103.4949448], [20.7979762, -103.4950255], [20.7984488, -103.4954189], [20.7984978, -103.4954515], [20.798568, -103.4955252], [20.7986429, -103.4955834], [20.7987335, -103.4956308], [20.7991687, -103.4956056]],
+                {"bubblingMouseEvents": true, "color": "#8c564b", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#8c564b", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(feature_group_3e7f05ad8d892086e99ccf0dc72aa8df);
+        
+    
+            poly_line_877d278ed7d16a40fde21963c8f18ce4.bindTooltip(
+                `<div>
+                     8.5 km, 12.1 min
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0c5909a17083c1170448922d2e7623e2 = L.circleMarker(
+                [20.744183, -103.513153],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#8c564b", "fillOpacity": 1, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 3}
+            ).addTo(feature_group_3e7f05ad8d892086e99ccf0dc72aa8df);
+        
+    
+            circle_marker_0c5909a17083c1170448922d2e7623e2.bindTooltip(
+                `<div>
+                     CUCBA (UdeG Las Agujas) → Cruz Verde Santa Lucía
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_3e7f05ad8d892086e99ccf0dc72aa8df.addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+        
+    
+            var layer_control_b1774535c146af6d8e8b0c24420a0e91_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_ba8ca1a9c59992061b115dbfbbfe5e3d,
+                },
+                overlays :  {
+                    "Voronoi" : feature_group_451c99e193178882e35c3cb5aa3a94bb,
+                    "Tec de Monterrey campus Guadalajara" : feature_group_b5bec224f7e0372df047ce1ff8d906d0,
+                    "Plaza Galer\u00edas Guadalajara" : feature_group_4bb341ccf4fbb2e87de432176577ab0b,
+                    "Bas\u00edlica de Zapopan" : feature_group_9b6dfc6dd954ed9b922ff941fd1a3203,
+                    "Rancho Contento" : feature_group_4999e6502f423e71afe8145a27a2a9f9,
+                    "Parque Metropolitano de Guadalajara" : feature_group_aa4e2a0840f3d2d0c14884ce4fd3325b,
+                    "CUCBA (UdeG Las Agujas)" : feature_group_3e7f05ad8d892086e99ccf0dc72aa8df,
+                },
+            };
+            let layer_control_b1774535c146af6d8e8b0c24420a0e91 = L.control.layers(
+                layer_control_b1774535c146af6d8e8b0c24420a0e91_layers.base_layers,
+                layer_control_b1774535c146af6d8e8b0c24420a0e91_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_ed8e0d88a81dc2523e5da372dea86614);
+
+        
+</script>
+</html>

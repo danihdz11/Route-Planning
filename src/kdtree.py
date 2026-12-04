@@ -1,5 +1,3 @@
-"""Árbol KD de 2 dimensiones para búsqueda del vecino más cercano."""
-
 import math
 
 import numpy as np
@@ -18,11 +16,6 @@ class _Node:
 
 
 class KDTree:
-    """Árbol KD construido alternando los ejes x/y y usando la mediana como pivote.
-
-    Construcción: O(n log n). Búsqueda del vecino más cercano: O(log n) en promedio.
-    """
-
     def __init__(self, points, ids):
         pts = np.asarray(points, dtype=float)
         if pts.ndim != 2 or pts.shape[1] != 2:
@@ -49,14 +42,10 @@ class KDTree:
         return node
 
     def nearest(self, point: tuple[float, float]) -> tuple[int, float]:
-        """Regresa (id, distancia) del punto más cercano a `point`.
-
-        `last_visited` queda con el número de nodos del árbol que se revisaron.
-        """
         if self.root is None:
             raise ValueError("El árbol está vacío")
         qx, qy = point
-        best = [None, math.inf, 0]  # [id, distancia², nodos visitados]
+        best = [None, math.inf, 0]
 
         def search(node: _Node | None) -> None:
             if node is None:
@@ -69,7 +58,6 @@ class KDTree:
             diff = (qx - node.x) if node.axis == 0 else (qy - node.y)
             near, far = (node.left, node.right) if diff < 0 else (node.right, node.left)
             search(near)
-            # Solo se explora el otro lado si el plano de corte está más cerca que el mejor actual.
             if diff * diff < best[1]:
                 search(far)
 
@@ -78,7 +66,6 @@ class KDTree:
         return best[0], math.sqrt(best[1])
 
     def depth(self) -> int:
-        """Altura del árbol (útil para el reporte)."""
         def h(node):
             return 0 if node is None else 1 + max(h(node.left), h(node.right))
         return h(self.root)

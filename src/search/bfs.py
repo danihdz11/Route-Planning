@@ -1,5 +1,3 @@
-"""Búsqueda en amplitud (BFS): encuentra la ruta con menos aristas, no la más corta en metros."""
-
 import time
 from collections import deque
 
@@ -27,7 +25,6 @@ def bfs(G, start: int, goal: int, weight: str = "length", timeout: float | None 
         for v in G.succ[u]:
             if v not in parents:
                 parents[v] = u
-                # Prueba de meta al generar: en BFS no cambia la ruta y ahorra un nivel.
                 if v == goal:
                     return make_result("bfs", G, reconstruct_path(parents, goal), expanded, t0, weight, explored)
                 frontier.append(v)

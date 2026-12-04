@@ -1,15 +1,3 @@
-"""Búsqueda en profundidad iterativa (IDDFS).
-
-Repite una búsqueda en profundidad limitada (DLS) con límite 0, 1, 2, ... hasta encontrar
-la meta. Como en BFS, el resultado es la ruta con menos aristas.
-
-En un grafo con ciclos, una DLS de árbol puro revisita los mismos nodos por caminos
-distintos y su costo crece exponencialmente. Por eso, dentro de cada iteración se guarda
-la menor profundidad con la que se ha llegado a cada nodo y solo se vuelve a expandir
-si se llega por un camino más corto en aristas. Cada iteración sigue siendo una DFS
-limitada que empieza desde cero.
-"""
-
 import math
 import time
 
@@ -25,7 +13,7 @@ def iddfs(G, start: int, goal: int, weight: str = "length", timeout: float | Non
     explored = None
 
     while max_depth is None or limit <= max_depth:
-        explored = [] if record else None  # solo se guarda la última iteración
+        explored = [] if record else None
         best_depth = {start: 0}
         parents = {start: None}
         stack = [(start, 0)]
@@ -36,7 +24,7 @@ def iddfs(G, start: int, goal: int, weight: str = "length", timeout: float | Non
                                    timed_out=True, depth_limit=limit)
             u, d = stack.pop()
             if d != best_depth[u]:
-                continue  # se llegó después a u por un camino más corto
+                continue
             expanded += 1
             if record:
                 explored.append(u)
@@ -53,7 +41,7 @@ def iddfs(G, start: int, goal: int, weight: str = "length", timeout: float | Non
                     parents[v] = u
                     stack.append((v, d + 1))
         if not cutoff:
-            break  # se recorrió todo lo alcanzable sin tocar el límite: no hay ruta
+            break
         limit += 1
 
     return make_result("iddfs", G, [], expanded, t0, weight, explored, depth_limit=limit)

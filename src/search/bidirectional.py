@@ -1,14 +1,3 @@
-"""Búsqueda bidireccional de costo uniforme (Dijkstra bidireccional).
-
-Una búsqueda avanza desde el origen por las aristas de salida (`G.succ`) y otra
-retrocede desde el destino por las aristas de entrada (`G.pred`), porque el grafo es
-dirigido. En cada paso se expande el lado cuya frontera tiene el menor costo.
-
-Condición de paro: sea mu el costo de la mejor ruta encontrada al unir ambas búsquedas.
-Cuando min(frontera adelante) + min(frontera atrás) >= mu, ninguna ruta sin explorar
-puede ser mejor, así que mu es óptimo.
-"""
-
 import heapq
 import math
 import time
@@ -25,7 +14,6 @@ def bidirectional(G, start: int, goal: int, weight: str = "length", timeout: flo
     if start == goal:
         return make_result("bidirectional", G, [start], 0, t0, weight, explored)
 
-    # Índice 0: hacia adelante desde start. Índice 1: hacia atrás desde goal.
     g = ({start: 0.0}, {goal: 0.0})
     parents = ({start: None}, {goal: None})
     closed = (set(), set())
@@ -54,7 +42,6 @@ def bidirectional(G, start: int, goal: int, weight: str = "length", timeout: flo
                 g[side][v] = nd
                 parents[side][v] = u
                 heapq.heappush(heaps[side], (nd, v))
-            # Si el otro lado ya alcanzó v, hay una ruta completa que pasa por v.
             if v in g[other]:
                 total = g[side][v] + g[other][v]
                 if total < mu:
@@ -62,6 +49,6 @@ def bidirectional(G, start: int, goal: int, weight: str = "length", timeout: flo
 
     if meet is None:
         return make_result("bidirectional", G, [], expanded, t0, weight, explored)
-    forward = reconstruct_path(parents[0], meet)          # start ... meet
-    backward = reconstruct_path(parents[1], meet)[::-1]   # meet ... goal
+    forward = reconstruct_path(parents[0], meet)
+    backward = reconstruct_path(parents[1], meet)[::-1]
     return make_result("bidirectional", G, forward + backward[1:], expanded, t0, weight, explored)

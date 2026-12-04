@@ -1,20 +1,3 @@
-"""Componente 3: hospitales, partición de Voronoi y servicio de emergencias.
-
-Uso:
-    python -m experiments.componente3_demo              # usa data/hospitales.geojson (o lo descarga)
-    python -m experiments.componente3_demo --descargar  # vuelve a descargar los hospitales de OSM
-
-Genera:
-- data/hospitales.geojson y data/voronoi.geojson.
-- results/componente3/hospitales.csv: hospitales con su nodo más cercano.
-- results/componente3/voronoi.png y voronoi.html: partición de Voronoi sobre el mapa.
-- results/componente3/ejemplos.csv: las 20 ubicaciones del Componente 1 -> hospital, ruta, ETA.
-- results/componente3/rutas_ejemplo.png y rutas_ejemplo.html: rutas de algunas ubicaciones.
-- results/componente3/voronoi_vs_calle.csv: evaluación del Voronoi contra el hospital
-  más cercano por calle en 500 nodos al azar.
-- results/componente3/resumen.md: tablas para el reporte.
-"""
-
 import random
 import statistics
 import sys
@@ -24,19 +7,18 @@ import folium
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import osmnx as ox  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import osmnx as ox
+import pandas as pd
 
-from src import config  # noqa: E402
-from src.emergency import EmergencyService, load_hospitals, load_voronoi  # noqa: E402
-from src.graph_loader import load_graph  # noqa: E402
-from src.nearest import NearestNodeFinder  # noqa: E402
-from src.planner import RoutePlanner  # noqa: E402
+from src import config
+from src.emergency import EmergencyService, load_hospitals, load_voronoi
+from src.graph_loader import load_graph
+from src.nearest import NearestNodeFinder
+from src.planner import RoutePlanner
 
 SEED = 42
 SAMPLE_NODES = 500
-# Ubicaciones del Componente 1 que se dibujan en el mapa de ejemplo.
 MAP_EXAMPLES = ["Tec de Monterrey campus Guadalajara", "Plaza Galerías Guadalajara",
                 "Basílica de Zapopan", "Rancho Contento", "Parque Metropolitano de Guadalajara",
                 "CUCBA (UdeG Las Agujas)"]
@@ -91,7 +73,6 @@ def main() -> None:
 
 
 def run_examples(service: EmergencyService) -> pd.DataFrame:
-    """Las 20 coordenadas del Componente 1 como ubicaciones de emergencia."""
     places = pd.read_csv(config.COORDS_C1_PATH)
     rows = []
     for p in places.itertuples():
@@ -114,7 +95,6 @@ def run_examples(service: EmergencyService) -> pd.DataFrame:
 
 
 def evaluate_voronoi(service: EmergencyService, G) -> pd.DataFrame:
-    """Compara el hospital de la celda contra el más cercano por calle en nodos al azar."""
     rng = random.Random(SEED)
     nodes = rng.sample(sorted(G.nodes), SAMPLE_NODES)
     rows = []
@@ -134,8 +114,6 @@ def evaluate_voronoi(service: EmergencyService, G) -> pd.DataFrame:
     df["extra_m"] = df["dist_voronoi_m"] - df["dist_por_calle_m"]
     return df
 
-
-# --- Gráficas y mapas -------------------------------------------------------------------
 
 def plot_voronoi(out, G_proj, hospitals, voronoi) -> None:
     fig, ax = ox.plot_graph(G_proj, node_size=0, edge_color="#bbbbbb", edge_linewidth=0.3,
@@ -209,8 +187,6 @@ def folium_routes(out, hospitals, voronoi, routes, examples) -> None:
     folium.LayerControl(collapsed=False).add_to(m)
     m.save(out / "rutas_ejemplo.html")
 
-
-# --- Resumen -------------------------------------------------------------------------------
 
 def write_summary(out, hosp_table, examples, evaluation, t_vor) -> None:
     n_eval = len(evaluation)

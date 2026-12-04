@@ -1,5 +1,3 @@
-"""Búsqueda del nodo del grafo más cercano a una posición GPS (lat, lon)."""
-
 import math
 import time
 
@@ -13,13 +11,6 @@ METHODS = ("kdtree", "brute", "brute_numpy")
 
 
 class NearestNodeFinder:
-    """Encuentra el nodo más cercano usando un árbol KD o búsqueda exhaustiva.
-
-    Trabaja sobre el grafo proyectado (coordenadas en metros) para poder usar
-    distancia euclidiana. El árbol KD se construye una sola vez en el constructor;
-    su tiempo de construcción queda en `build_time` (segundos).
-    """
-
     def __init__(self, G_proj: nx.MultiDiGraph):
         if "crs" not in G_proj.graph:
             raise ValueError("Se necesita el grafo proyectado (load_graph(projected=True))")
@@ -35,16 +26,10 @@ class NearestNodeFinder:
         self.build_time = time.perf_counter() - start
 
     def find(self, lat: float, lon: float, method: str = "kdtree") -> tuple[int, float]:
-        """Regresa (node_id, distancia_m) del nodo más cercano a (lat, lon).
-
-        method: 'kdtree' (árbol KD), 'brute' (recorrido exhaustivo en Python puro)
-        o 'brute_numpy' (exhaustivo vectorizado, sigue siendo O(n)).
-        """
         x, y = latlon_to_xy(lat, lon, self.crs)
         return self.find_xy(x, y, method)
 
     def find_xy(self, x: float, y: float, method: str = "kdtree") -> tuple[int, float]:
-        """Igual que `find`, pero recibe coordenadas ya proyectadas (metros)."""
         if method == "kdtree":
             return self.tree.nearest((x, y))
         if method == "brute":

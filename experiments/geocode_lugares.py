@@ -1,10 +1,3 @@
-"""Geocodifica una lista de lugares candidatos para el Componente 1.
-
-Uso: python -m experiments.geocode_lugares
-Imprime nombre|lat|lon|dentro_del_mapa para elegir las 20 coordenadas de
-data/coordenadas_componente1.csv.
-"""
-
 import time
 
 import osmnx as ox
@@ -63,6 +56,6 @@ if __name__ == "__main__":
         try:
             lat, lon = ox.geocode(place)
             print(f"{place}|{lat:.6f}|{lon:.6f}|{inside_bbox(lat, lon)}")
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             print(f"{place}|ERROR|{type(e).__name__}")
-        time.sleep(1)  # política de uso de Nominatim: máx. 1 petición por segundo
+        time.sleep(1)

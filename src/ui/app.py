@@ -1,9 +1,3 @@
-"""Interfaz gráfica: planeador de rutas, servicio de emergencias y resultados.
-
-Ejecutar desde la raíz del repo:
-    streamlit run src/ui/app.py
-"""
-
 from __future__ import annotations
 
 import sys
@@ -12,24 +6,24 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:  # Streamlit solo agrega src/ui/ al path
+if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import folium  # noqa: E402
-import matplotlib  # noqa: E402
-import pandas as pd  # noqa: E402
-import streamlit as st  # noqa: E402
-from folium.plugins import TimestampedGeoJson  # noqa: E402
-from streamlit_folium import st_folium  # noqa: E402
+import folium
+import matplotlib
+import pandas as pd
+import streamlit as st
+from folium.plugins import TimestampedGeoJson
+from streamlit_folium import st_folium
 
-from src import config  # noqa: E402
-from src.emergency import EmergencyService, load_hospitals, load_voronoi  # noqa: E402
-from src.emergency.service import OutsideMapError  # noqa: E402
-from src.graph_loader import load_graph  # noqa: E402
-from src.nearest import NearestNodeFinder  # noqa: E402
-from src.planner import DEFAULT_ALGORITHM, RoutePlanner  # noqa: E402
-from src.search import ALGORITHM_NAMES, ALGORITHMS  # noqa: E402
-from src.search.base import path_cost  # noqa: E402
+from src import config
+from src.emergency import EmergencyService, load_hospitals, load_voronoi
+from src.emergency.service import OutsideMapError
+from src.graph_loader import load_graph
+from src.nearest import NearestNodeFinder
+from src.planner import DEFAULT_ALGORITHM, RoutePlanner
+from src.search import ALGORITHM_NAMES, ALGORITHMS
+from src.search.base import path_cost
 
 ALGO_COLORS = {
     "bfs": "#1f77b4", "dfs": "#7f7f7f", "ucs": "#2ca02c", "iddfs": "#9467bd",
@@ -54,8 +48,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
-# --- Carga (una sola vez) ---------------------------------------------------------------
 
 @st.cache_resource(show_spinner="Cargando el grafo, el árbol KD y el Voronoi…")
 def load_all() -> SimpleNamespace:
@@ -85,10 +77,7 @@ def route_coords(path: tuple[int, ...]) -> list[tuple[float, float]]:
     return load_all().planner.path_coords(list(path))
 
 
-# --- Utilidades -------------------------------------------------------------------------
-
 def length_of(path: list[int]) -> float:
-    """Longitud en metros de una ruta (aunque se haya optimizado por tiempo)."""
     return path_cost(load_all().G, path, "length") if len(path) > 1 else 0.0
 
 
@@ -137,7 +126,6 @@ def add_hospitals(m, data, highlight: int | None = None) -> None:
 
 
 def add_explored(m, G, explored: list[int], animate: bool) -> None:
-    """Nodos que expandió el algoritmo, coloreados por orden (amarillo = al final)."""
     step = max(1, len(explored) // MAX_EXPLORED_POINTS)
     sample = explored[::step]
     n = len(sample)
@@ -173,7 +161,6 @@ def add_explored(m, G, explored: list[int], animate: bool) -> None:
 
 
 def handle_click(ret, key: str):
-    """Regresa (lat, lon) si hubo un clic nuevo en el mapa `key`."""
     click = (ret or {}).get("last_clicked")
     if not click:
         return None
@@ -188,14 +175,12 @@ def geocode(query: str):
     import osmnx as ox
     try:
         return ox.geocode(f"{query}, Zapopan, Jalisco, México")
-    except Exception:  # noqa: BLE001 - Nominatim lanza distintos errores
+    except Exception:
         try:
             return ox.geocode(query)
-        except Exception:  # noqa: BLE001
+        except Exception:
             return None
 
-
-# --- Sidebar ------------------------------------------------------------------------------
 
 data = load_all()
 state = st.session_state
@@ -226,8 +211,6 @@ with st.sidebar:
                f"Árbol KD construido en **{data.finder.build_time * 1e3:.0f} ms**  \n"
                f"**{len(data.hospitals)}** hospitales / centros de salud")
 
-
-# --- Modo: planeador ----------------------------------------------------------------------
 
 def set_from_place(which: str) -> None:
     name = state[f"place_{which}"]
@@ -354,8 +337,6 @@ def planner_mode() -> None:
                    "(actívalo en el control de capas, arriba a la derecha).")
 
 
-# --- Modo: emergencias --------------------------------------------------------------------
-
 def set_emergency_place() -> None:
     name = state["place_emergency"]
     if name:
@@ -439,8 +420,6 @@ def emergency_mode() -> None:
                 columns={"hospital_id": "#", "name": "Nombre", "tipo": "Tipo",
                          "node_dist_m": "Al vértice (m)"}), hide_index=True, use_container_width=True)
 
-
-# --- Modo: resultados ---------------------------------------------------------------------
 
 def results_mode() -> None:
     st.subheader("📊 Resultados de los experimentos")

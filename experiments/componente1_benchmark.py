@@ -1,14 +1,3 @@
-"""Componente 1: árbol KD vs. búsqueda exhaustiva para encontrar el nodo más cercano.
-
-Uso: python -m experiments.componente1_benchmark
-
-Genera en results/componente1/:
-- tiempos.csv: tiempo por coordenada y método.
-- resumen.md: estadísticas del grafo, tiempo de construcción y tabla comparativa.
-- comparacion.png: gráfica de barras de tiempos de búsqueda.
-- mapa_coordenadas.png y mapa_coordenadas.html: las 20 coordenadas y su nodo más cercano.
-"""
-
 import platform
 import statistics
 import time
@@ -17,16 +6,16 @@ import folium
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import osmnx as ox  # noqa: E402
-import pandas as pd  # noqa: E402
-from scipy.spatial import KDTree as ScipyKDTree  # noqa: E402
+import matplotlib.pyplot as plt
+import osmnx as ox
+import pandas as pd
+from scipy.spatial import KDTree as ScipyKDTree
 
-from src import config  # noqa: E402
-from src.coordinates import latlon_to_xy  # noqa: E402
-from src.graph_loader import graph_summary, load_graph  # noqa: E402
-from src.kdtree import KDTree  # noqa: E402
-from src.nearest import NearestNodeFinder  # noqa: E402
+from src import config
+from src.coordinates import latlon_to_xy
+from src.graph_loader import graph_summary, load_graph
+from src.kdtree import KDTree
+from src.nearest import NearestNodeFinder
 
 BUILD_REPEATS = 5
 ROUNDS = 5
@@ -34,11 +23,6 @@ REPEATS = {"kdtree": 500, "brute": 10, "brute_numpy": 200, "scipy": 500}
 
 
 def avg_time(fn, repeats: int, rounds: int = ROUNDS):
-    """Tiempo por llamada (s) de fn() y su último resultado.
-
-    Se hacen `rounds` rondas de `repeats` llamadas y se toma la ronda más rápida,
-    como recomienda `timeit`: las rondas lentas reflejan ruido del sistema, no del algoritmo.
-    """
     best = float("inf")
     for _ in range(rounds):
         start = time.perf_counter()

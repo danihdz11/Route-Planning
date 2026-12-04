@@ -1,10 +1,3 @@
-"""A*: ordena la frontera por f(n) = g(n) + h(n).
-
-h(n) es la distancia en línea recta al destino (ver `make_heuristic`). Como nunca
-sobreestima la distancia por calle, A* encuentra la ruta óptima, igual que UCS, pero
-expande muchos menos nodos porque prioriza los que van hacia el destino.
-"""
-
 import heapq
 import math
 import time
@@ -29,7 +22,7 @@ def astar(G, start: int, goal: int, weight: str = "length", timeout: float | Non
             return make_result("astar", G, [], expanded, t0, weight, explored, timed_out=True)
         _, gu, u = heapq.heappop(heap)
         if gu > g[u]:
-            continue  # entrada vieja; ya hay un camino más corto a u
+            continue
         expanded += 1
         if record:
             explored.append(u)

@@ -34,10 +34,8 @@ def test_voronoi_cells_partition_the_map(setup):
     _, finder, hospitals, voronoi, _ = setup
     boundary = graph_boundary(finder)
     assert len(voronoi) == len(hospitals)
-    # Las celdas cubren todo el mapa y no se traslapan.
     assert voronoi.area.sum() == pytest.approx(boundary.area, rel=1e-6)
     assert shapely.union_all(voronoi.geometry).symmetric_difference(boundary).area < 1.0
-    # Cada hospital está dentro de su propia celda.
     cells = voronoi.set_index("hospital_id")
     for h in hospitals.itertuples():
         assert cells.loc[h.hospital_id, "geometry"].contains(shapely.Point(h.x, h.y))
@@ -61,7 +59,7 @@ def test_cell_is_nearest_hospital_in_straight_line(setup):
 
 def test_route_goes_to_assigned_hospital(setup):
     _, _, hospitals, _, service = setup
-    r = service.nearest_hospital_route(20.7337478, -103.454085)  # Tec de Monterrey
+    r = service.nearest_hospital_route(20.7337478, -103.454085)
     h = r["hospital"]
     assert r["result"].found and r["result"].path[-1] == h["node_id"]
     assert r["distance_m"] > 0 and r["eta_s"] > 0
@@ -82,7 +80,7 @@ def test_network_nearest_is_never_farther_than_voronoi(setup):
 def test_outside_map_is_rejected(setup):
     *_, service = setup
     with pytest.raises(OutsideMapError):
-        service.locate(19.4326, -99.1332)  # Ciudad de México
+        service.locate(19.4326, -99.1332)
 
 
 def test_build_voronoi_small_example():
@@ -90,6 +88,5 @@ def test_build_voronoi_small_example():
                            geometry=[shapely.Point(0, 0), shapely.Point(10, 0)], crs="EPSG:32613")
     square = shapely.box(-10, -10, 20, 10)
     cells = build_voronoi(pts, square).set_index("hospital_id")
-    # La frontera es la mediatriz x = 5.
     assert cells.loc[0, "geometry"].bounds[2] == pytest.approx(5)
     assert cells.loc[1, "geometry"].bounds[0] == pytest.approx(5)

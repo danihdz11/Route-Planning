@@ -1,5 +1,3 @@
-"""Descarga, preparación y carga del grafo de calles desde OpenStreetMap."""
-
 import time
 from functools import lru_cache
 
@@ -10,8 +8,6 @@ from src import config
 
 ox.settings.cache_folder = str(config.CACHE_DIR)
 ox.settings.use_cache = True
-# Si el servidor está saturado, OSMnx puede esperar indefinidamente un turno;
-# es preferible fallar rápido y pasar al siguiente servidor espejo.
 ox.settings.overpass_rate_limit = False
 ox.settings.requests_timeout = 300
 
@@ -23,25 +19,18 @@ OVERPASS_MIRRORS = (
 
 
 def with_overpass_fallback(fn, *args, **kwargs):
-    """Ejecuta una consulta de OSMnx probando varios servidores Overpass si alguno está saturado."""
     last_error = None
     for url in OVERPASS_MIRRORS:
         ox.settings.overpass_url = url
         try:
             return fn(*args, **kwargs)
-        except Exception as e:  # noqa: BLE001 - OSMnx lanza distintos errores HTTP
+        except Exception as e:
             print(f"Falló {url}: {type(e).__name__}. Probando el siguiente servidor...")
             last_error = e
     raise RuntimeError("Ningún servidor Overpass respondió") from last_error
 
 
 def download_graph() -> tuple[nx.MultiDiGraph, nx.MultiDiGraph]:
-    """Descarga el grafo, lo prepara y guarda ambas versiones (lat/lon y proyectada) en data/.
-
-    Se conserva solo la componente fuertemente conexa más grande para que exista
-    una ruta entre cualquier par de nodos (el grafo es dirigido y el recorte del
-    bounding box deja calles sin salida en los bordes).
-    """
     G = with_overpass_fallback(
         ox.graph_from_point,
         config.CENTER_POINT,
@@ -61,12 +50,6 @@ def download_graph() -> tuple[nx.MultiDiGraph, nx.MultiDiGraph]:
 
 @lru_cache(maxsize=2)
 def load_graph(projected: bool = False) -> nx.MultiDiGraph:
-    """Carga el grafo desde data/ (lo descarga si no existe).
-
-    projected=False: coordenadas lat/lon (EPSG:4326).
-    projected=True: coordenadas planas en metros (UTM), CRS en G.graph["crs"].
-    Las aristas incluyen 'length' (m), 'speed_kph' y 'travel_time' (s).
-    """
     path = config.GRAPH_PROJ_PATH if projected else config.GRAPH_PATH
     if not path.exists():
         G, G_proj = download_graph()
@@ -75,7 +58,6 @@ def load_graph(projected: bool = False) -> nx.MultiDiGraph:
 
 
 def graph_summary(G: nx.MultiDiGraph) -> dict:
-    """Estadísticas básicas del grafo para el reporte."""
     return {
         "nodos": G.number_of_nodes(),
         "aristas": G.number_of_edges(),

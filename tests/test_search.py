@@ -13,15 +13,6 @@ FEWEST_EDGES = ("bfs", "iddfs")
 
 
 def small_graph() -> nx.MultiDiGraph:
-    """Grafo dirigido hecho a mano (coordenadas en metros, CRS proyectado).
-
-        A --1--> B --1--> D          A -> C -> D es la ruta con menos aristas,
-        |                 ^          A -> B -> E -> D la más corta (3 m).
-        +-------10------> C --10-----+
-                 B --1--> E --1--> D
-    También hay una arista paralela A -> B de 5 m (debe tomarse la de 1 m)
-    y una calle de un solo sentido D -> F sin regreso.
-    """
     G = nx.MultiDiGraph(crs="EPSG:32613")
     pos = {"A": (0, 0), "B": (1, 0), "C": (1, -1), "D": (3, 0), "E": (2, 0), "F": (4, 0)}
     ids = {k: i for i, k in enumerate(pos)}
@@ -40,7 +31,7 @@ def test_all_algorithms_find_valid_path(name):
     assert r.found and r.algorithm == name
     assert r.path[0] == n["A"] and r.path[-1] == n["D"]
     for u, v in zip(r.path, r.path[1:]):
-        assert G.has_edge(u, v)  # respeta el sentido de las calles
+        assert G.has_edge(u, v)
     assert r.cost == pytest.approx(path_cost(G, r.path))
     assert r.nodes_expanded > 0 and r.elapsed >= 0
 
@@ -95,14 +86,11 @@ def test_timeout_is_reported():
     assert r.timed_out and not r.found
 
 
-# --- Grafo real -------------------------------------------------------------
-
 needs_graph = pytest.mark.skipif(not config.GRAPH_PATH.exists(), reason="Falta data/graph.graphml")
 
 
 @needs_graph
 def test_optimal_algorithms_match_networkx_on_real_graph():
-    """networkx se usa SOLO aquí, como referencia para confirmar optimalidad."""
     from src.graph_loader import load_graph
 
     G = load_graph()
@@ -124,9 +112,8 @@ def test_bfs_and_iddfs_same_number_of_edges_on_real_graph():
     G = load_graph()
     rng = random.Random(3)
     s, t = rng.sample(list(G.nodes), 2)
-    expected = nx.shortest_path_length(G, s, t)  # número de aristas
+    expected = nx.shortest_path_length(G, s, t)
     assert len(ALGORITHMS["bfs"](G, s, t).path) - 1 == expected
-    # IDDFS puede tardar; un par cercano basta para validar
     near = next(v for v in nx.bfs_tree(G, s, depth_limit=15) if nx.shortest_path_length(G, s, v) == 15)
     assert len(ALGORITHMS["iddfs"](G, s, near).path) - 1 == 15
 
@@ -145,7 +132,7 @@ def test_planner_accepts_ids_and_coordinates():
     r2 = planner.route(r.path[0], r.path[-1], algorithm="ucs")
     assert r2.cost == pytest.approx(r.cost)
     assert len(planner.path_coords(r.path, detailed=False)) == len(r.path)
-    coords = planner.path_coords(r.path)  # sigue la geometría de las calles: más puntos
+    coords = planner.path_coords(r.path)
     assert len(coords) >= len(r.path) and all(20 < lat < 21 for lat, _ in coords)
     G_node = G.nodes[r.path[-1]]
     assert coords[-1] == pytest.approx((G_node["y"], G_node["x"]))

@@ -1,17 +1,3 @@
-"""Componente 2: comparación de los 7 algoritmos de búsqueda sobre 15 parejas de nodos.
-
-Uso:
-    python -m experiments.componente2_benchmark            # usa data/parejas_componente2.csv (o lo crea)
-    python -m experiments.componente2_benchmark --nuevas   # vuelve a seleccionar las parejas
-
-Genera:
-- data/parejas_componente2.csv: 5 parejas por categoría (≤1000 m, 1000–5000 m, >5000 m).
-- results/componente2/resultados.csv: las 105 corridas (15 parejas × 7 algoritmos).
-- results/componente2/resumen.md: tablas de promedios y detalle por pareja.
-- results/componente2/tiempos.png, costo_vs_optimo.png, nodos_expandidos.png.
-- results/componente2/mapa_rutas.png y mapa_rutas.html: rutas de todos los algoritmos en la pareja más larga.
-"""
-
 import platform
 import random
 import subprocess
@@ -21,25 +7,24 @@ import folium
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import osmnx as ox  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import osmnx as ox
+import pandas as pd
 
-from src import config  # noqa: E402
-from src.graph_loader import load_graph  # noqa: E402
-from src.planner import path_coords  # noqa: E402
-from src.search import ALGORITHM_NAMES, ALGORITHMS  # noqa: E402
-from src.utils.distances import node_haversine  # noqa: E402
+from src import config
+from src.graph_loader import load_graph
+from src.planner import path_coords
+from src.search import ALGORITHM_NAMES, ALGORITHMS
+from src.utils.distances import node_haversine
 
 SEED = 42
 PAIRS_PER_CATEGORY = 5
 TIMEOUT_S = 60.0
-# Las búsquedas rápidas (ms) se repiten y se toma la más rápida, para quitar ruido del sistema.
 REPEATS = 5
 REPEAT_IF_FASTER_THAN_S = 1.0
 
-CATEGORIES = [  # (nombre, mínimo exclusivo, máximo inclusivo) en metros, línea recta
+CATEGORIES = [
     ("corta (≤1 km)", 0, 1000),
     ("media (1–5 km)", 1000, 5000),
     ("larga (>5 km)", 5000, float("inf")),
@@ -52,12 +37,6 @@ COLORS = {
 
 
 def select_pairs(G) -> pd.DataFrame:
-    """Elige al azar (semilla fija) parejas de nodos hasta llenar 5 por categoría.
-
-    La distancia es la línea recta (haversine) entre los dos nodos. Como el grafo es la
-    componente fuertemente conexa más grande, siempre existe ruta; aun así se verifica
-    en el benchmark (todos los algoritmos completos la encuentran).
-    """
     rng = random.Random(SEED)
     nodes = sorted(G.nodes)
     buckets = {name: [] for name in CATEGORY_ORDER}
@@ -257,7 +236,6 @@ def plot_cost_ratio(out, df) -> None:
 
 def plot_routes(out, G, pairs, routes, pareja) -> None:
     p = pairs.set_index("pareja").loc[pareja]
-    # DFS se omite: su ruta da vueltas por casi todo el mapa y tapa a las demás.
     shown = [a for a in ALGORITHMS if a != "dfs" and routes[(pareja, a)]]
     fig, ax = ox.plot_graph(G, node_size=0, edge_color="#cccccc", edge_linewidth=0.3,
                             bgcolor="white", show=False, close=False, figsize=(11, 11))

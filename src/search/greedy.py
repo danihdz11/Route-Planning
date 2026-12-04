@@ -1,8 +1,3 @@
-"""Búsqueda primero el mejor (greedy best-first): ordena la frontera solo por h(n).
-
-Es rápida porque se dirige al destino, pero no es óptima: ignora lo que ya recorrió.
-"""
-
 import heapq
 import time
 
